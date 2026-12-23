@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "pets",
+  "packages": [
+    {
+      "id": "codexrest/bolt",
+      "name": "小蓝",
+      "version": "2.18.0",
+      "minPluginVersion": "1.30.0",
+      "url": "21fcd9a3634524046f89b4afdacefdeade69c2997bd3156e3f1097f8cb4bed3e.json",
+      "sha256": "21fcd9a3634524046f89b4afdacefdeade69c2997bd3156e3f1097f8cb4bed3e",
+      "size": 67462,
+      "assetBytes": 20438597
+    }
+  ]
+}
