@@ -35,32 +35,32 @@
     {
       "id": "codexrest/owl",
       "name": "钟羽",
-      "version": "2.0.0",
-      "minPluginVersion": "1.31.0",
-      "url": "c195a4d99d46b7fc8e084ae572a99561b91ffb06bd4d1bd8e1574115a2806d81.json",
-      "sha256": "c195a4d99d46b7fc8e084ae572a99561b91ffb06bd4d1bd8e1574115a2806d81",
-      "size": 6467,
-      "assetBytes": 6487145
+      "version": "2.0.1",
+      "minPluginVersion": "1.31.1",
+      "url": "74e31fd3d52ef2b752d557402ace45557c9696e394a0bb8f727063dc37e6db05.json",
+      "sha256": "74e31fd3d52ef2b752d557402ace45557c9696e394a0bb8f727063dc37e6db05",
+      "size": 6470,
+      "assetBytes": 6501711
     },
     {
       "id": "codexrest/draco",
       "name": "幼龙",
-      "version": "2.0.0",
-      "minPluginVersion": "1.31.0",
-      "url": "13c795af6ca0837b5262bf17c60be113fe1d35b6f2d3cfb9d5fba377fd4b2e41.json",
-      "sha256": "13c795af6ca0837b5262bf17c60be113fe1d35b6f2d3cfb9d5fba377fd4b2e41",
-      "size": 6472,
-      "assetBytes": 7773645
+      "version": "2.0.1",
+      "minPluginVersion": "1.31.1",
+      "url": "caa97a309b5470bfd1bfc3b1192e5acc0cc679d9c691002a0fa9e7691472eae0.json",
+      "sha256": "caa97a309b5470bfd1bfc3b1192e5acc0cc679d9c691002a0fa9e7691472eae0",
+      "size": 6475,
+      "assetBytes": 7791313
     },
     {
       "id": "codexrest/tick",
       "name": "发条",
-      "version": "2.0.0",
-      "minPluginVersion": "1.31.0",
-      "url": "0a1a2068882b469a425005b21bcb32d71c6ac35c10e99cb3d86aa148e42efccd.json",
-      "sha256": "0a1a2068882b469a425005b21bcb32d71c6ac35c10e99cb3d86aa148e42efccd",
-      "size": 6468,
-      "assetBytes": 7149463
+      "version": "2.0.1",
+      "minPluginVersion": "1.31.1",
+      "url": "7fa02dcd422af03103acaa1d900cc440177912aff3dbaea258adda4c30174725.json",
+      "sha256": "7fa02dcd422af03103acaa1d900cc440177912aff3dbaea258adda4c30174725",
+      "size": 6471,
+      "assetBytes": 7165341
     },
     {
       "id": "pilot/cloud",
