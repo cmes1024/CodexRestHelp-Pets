@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "kind": "pets",
+  "packages": [
+    {
+      "id": "codexrest/bolt",
+      "name": "小蓝",
+      "version": "2.18.0",
+      "minPluginVersion": "1.30.0",
+      "url": "21fcd9a3634524046f89b4afdacefdeade69c2997bd3156e3f1097f8cb4bed3e.json",
+      "sha256": "21fcd9a3634524046f89b4afdacefdeade69c2997bd3156e3f1097f8cb4bed3e",
+      "size": 67462,
+      "assetBytes": 20438597
+    },
+    {
+      "id": "codexrest/orbit",
+      "name": "星环",
+      "version": "2.0.0",
+      "minPluginVersion": "1.31.0",
+      "url": "7a0ace0adc4a68fb5bfeae272c0d87393f14003d3cfc471728aad84d3a0d4417.json",
+      "sha256": "7a0ace0adc4a68fb5bfeae272c0d87393f14003d3cfc471728aad84d3a0d4417",
+      "size": 7126,
+      "assetBytes": 5677633
+    },
+    {
+      "id": "codexrest/sprout",
+      "name": "芽芽",
+      "version": "2.0.0",
+      "minPluginVersion": "1.31.0",
+      "url": "e12f6e845a957257105446effb4892e5c4c1085559b4ce1ab21075c10faf2797.json",
+      "sha256": "e12f6e845a957257105446effb4892e5c4c1085559b4ce1ab21075c10faf2797",
+      "size": 7131,
+      "assetBytes": 4001316
+    },
+    {
+      "id": "codexrest/owl",
+      "name": "钟羽",
+      "version": "2.0.0",
+      "minPluginVersion": "1.31.0",
+      "url": "c195a4d99d46b7fc8e084ae572a99561b91ffb06bd4d1bd8e1574115a2806d81.json",
+      "sha256": "c195a4d99d46b7fc8e084ae572a99561b91ffb06bd4d1bd8e1574115a2806d81",
+      "size": 6467,
+      "assetBytes": 6487145
+    },
+    {
+      "id": "codexrest/draco",
+      "name": "幼龙",
+      "version": "2.0.0",
+      "minPluginVersion": "1.31.0",
+      "url": "13c795af6ca0837b5262bf17c60be113fe1d35b6f2d3cfb9d5fba377fd4b2e41.json",
+      "sha256": "13c795af6ca0837b5262bf17c60be113fe1d35b6f2d3cfb9d5fba377fd4b2e41",
+      "size": 6472,
+      "assetBytes": 7773645
+    },
+    {
+      "id": "codexrest/tick",
+      "name": "发条",
+      "version": "2.0.0",
+      "minPluginVersion": "1.31.0",
+      "url": "0a1a2068882b469a425005b21bcb32d71c6ac35c10e99cb3d86aa148e42efccd.json",
+      "sha256": "0a1a2068882b469a425005b21bcb32d71c6ac35c10e99cb3d86aa148e42efccd",
+      "size": 6468,
+      "assetBytes": 7149463
+    },
+    {
+      "id": "pilot/cloud",
+      "name": "云朵",
+      "version": "2.0.0",
+      "minPluginVersion": "1.31.0",
+      "url": "86f62d86916b817074d970e0bb03be046e39717dab47b8814a7d898bcf3d4d7d.json",
+      "sha256": "86f62d86916b817074d970e0bb03be046e39717dab47b8814a7d898bcf3d4d7d",
+      "size": 4140,
+      "assetBytes": 1867
+    }
+  ]
+}
