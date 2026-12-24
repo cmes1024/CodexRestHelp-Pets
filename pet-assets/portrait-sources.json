@@ -1,0 +1,14 @@
+{
+  "owl": {
+    "idle": "690e32e521ba4de159f26fade25c552dedd4cd04781f4399d0d8c5018871ca29",
+    "icon": "e5a1527d1d590ea95013d5449d74e178f7cbff47c6342d190be45e86f62a5423"
+  },
+  "draco": {
+    "idle": "9dfd3ea85035c7cc4f4751d2c97daeaa6ad369c28f031e4bb3b0ebf574c833a0",
+    "icon": "adb4091f4c9464caf3b47e224b7833b6b319bef6ca916ee7c9ad4b676c438916"
+  },
+  "tick": {
+    "idle": "72f94bce8b8291c928c3ac9740a1564944ef63b5256165c5f5c7c2ba9019a31e",
+    "icon": "6f81f1f8c770267603f5041b0ecd46250d7e212e1067164ec0f8ea79f52395ea"
+  }
+}

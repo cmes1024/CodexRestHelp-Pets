@@ -1,0 +1,7 @@
+{
+  "life": {"boot":32,"work":32,"game":32,"dream":64,"exercise":32,"think":32,"doze":32},
+  "sport": {"kick":72,"swim":80,"dance":56,"toss":48},
+  "meal": {"eat":80,"drink":72},
+  "service": {"repair":64,"charge":64},
+  "incident": {"slip":64,"jolt":64}
+}

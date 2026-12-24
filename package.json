@@ -1,0 +1,14 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "pets:prepare": "node tools/asset-links.js",
+    "pets:dedupe": "node tools/asset-links.js --dedupe",
+    "pets:package": "npm run pets:prepare && node tools/package-pets.js",
+    "pets:build": "npm run pets:prepare && node tools/build-pet-library.js",
+    "pets:icons": "npm run pets:prepare && node tools/sync-pet-icons.js",
+    "pets:online": "npm run pets:prepare && node tools/build-online-pets.js",
+    "test": "npm run pets:prepare && node --test tests/*.test.js",
+    "verify": "npm run pets:online && node tools/verify-release.js"
+  }
+}

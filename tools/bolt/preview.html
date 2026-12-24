@@ -1,0 +1,59 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小蓝 · 日常片段</title>
+<style>
+body{font:15px system-ui;color:#163552;background:#f4f7fb;margin:5vh auto;padding:0 4vw;max-width:920px}
+header{display:flex;align-items:center;justify-content:space-between}h1{font-size:26px}
+p{color:#516a80;margin:0 0 24px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:15px}
+article{background:linear-gradient(#d9eeff,#fff);text-align:center;padding:18px 0;border-radius:22px;border:1px solid #d8e5f3}
+canvas{display:block;width:min(100%,210px);margin:auto}button{background:white;border:1px solid #bccede;border-radius:25px;padding:9px 18px;color:inherit;cursor:pointer}
+</style>
+<header><h1>小蓝的运动与用餐</h1><button>暂停播放</button></header>
+<p>按实际帧率展示入场、两次循环和收尾，省略等待。点击任意一格单独播放，再点恢复全部。</p>
+<main></main>
+<script>
+const sheets = /*sheets*/;
+const images = sheets.map(data => {const img = new Image();img.src="data:image/webp;base64,"+data;return img;});
+const clips = /*clips*/;
+let solo = null;
+const tracks=clips.map(([label,enter,loop,follow=loop])=>{
+  const card=document.createElement("article"),canvas=document.createElement("canvas");
+  canvas.width=canvas.height=240;
+  card.append(canvas,label);document.querySelector("main").append(card);
+  card.tabIndex=0;
+  card.setAttribute("role","button");
+  card.style.cursor="pointer";
+  card.onclick=()=>{
+    solo=solo===card?null:card;
+    for(const el of document.querySelectorAll("article")){
+      el.style.opacity=!solo||solo===el?"1":"0.45";
+      el.setAttribute("aria-pressed", String(el===solo));
+    }
+  };
+  card.onkeydown=e=>{if(["Enter"," "].includes(e.key)){e.preventDefault();card.click();}};
+  const reverse=([sheet,start,n,fps])=>[sheet,start+n-1,n,fps,-1];
+  const timeline=[...enter,loop,follow,...enter.slice().reverse().map(reverse)];
+  const total=timeline.reduce((s,[,,n,fps])=>s+n/fps,0);
+  const g=canvas.getContext("2d");
+  let local=0;
+  return dt=>{
+    if(solo && solo!==card) return;
+    local+=dt;
+    let t=local%total;
+    for(const [sheet,start,n,fps,sign=1] of timeline){
+      if(t>=n/fps){t-=n/fps;continue;}
+      const index=start+sign*Math.floor(t*fps);
+      g.clearRect(0,0,240,240);
+      g.drawImage(images[sheet],index%8*240,Math.floor(index/8)*240,240,240,0,0,240,240);
+      break;
+    }
+  };
+});
+let last,paused=false;
+const button=document.querySelector("button");
+button.onclick=()=>{paused=!paused;button.textContent=paused?"继续播放":"暂停播放";};
+function frame(now){
+  if(!paused){tracks.forEach(draw=>draw((now-(last??now))/1000));}
+  last=now;requestAnimationFrame(frame);
+}
+Promise.all(images.map(img=>img.decode())).then(()=>requestAnimationFrame(frame));
+</script></html>

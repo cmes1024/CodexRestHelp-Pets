@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>小蓝 · 借一副眼镜</title>
+<style>
+*{box-sizing:border-box}::highlight(crh-bolt-borrowed){color:transparent;text-shadow:none}
+body{margin:0;background:#eef1f6;color:#1b2d48;font:15px/1.65 system-ui,sans-serif}main{max-width:640px;margin:7vh auto;padding:22px}small{color:#456397;letter-spacing:2px;font-weight:650}h1{font-size:30px;margin:8px 0 22px}section{background:white;border-radius:22px;position:relative;height:334px;box-shadow:0 10px 36px #182f4b09}code{font:clamp(17px,4.6vw,24px) monospace;position:absolute;top:79px;right:46%;color:#087d55;white-space:nowrap}#pet{position:absolute;left:calc(58% - 65px);width:130px;height:130px;bottom:24px}footer{display:flex;align-items:center;gap:12px;margin-top:19px}button{font:inherit;padding:8px 20px;border:0;color:white;background:#254e99;border-radius:30px;cursor:pointer}button+button{background:#dce4f1;color:#264984}p{color:#526178;font-size:14px}#msg{margin-left:auto;font-size:13px}
+</style><main><small>小蓝　/　网页探索 01</small><h1>借一副眼镜</h1><section><code id="sample" data-borrowable>"540857324"</code><canvas id="pet" width="240" height="240"></canvas></section><footer><button id="play">再玩一次</button><button id="stop">归还</button><span id="msg" aria-live=polite></span></footer><p>这串数字是真实的网页文字。闲置 30 秒后小蓝会再玩一次。试试在小蓝拿着引号时点击页面或滚动鼠标，看看它会不会马上归还。</p></main>
+<script>
+/* SOURCE */
+const art=new Image,tracks=TRACKS,box=document.querySelector('#pet'),word=document.querySelector('#sample')
+let cancel,idle
+function run(){
+ clearTimeout(idle);cancel?.()
+ const range=nearbyQuote(box.parentElement,box)
+ if(!range){msg.textContent="没有够得到的引号";return}
+ msg.textContent='玩耍中'
+ cancel=borrowQuote(range,box,art,tracks,()=>{cancel=null;msg.textContent='已归还';waitForIdle()})
+ if(!cancel)msg.textContent='请用 Chrome 打开'
+}
+function waitForIdle(){
+ clearTimeout(idle)
+ if(!document.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+ idle=setTimeout(()=>{if(!cancel&&getSelection().isCollapsed)run()},30000)
+}
+for(const event of ['pointermove','pointerdown','scroll','keydown','visibilitychange'])document.addEventListener(event,waitForIdle,{passive:true})
+art.src='SPRITE'
+art.decode().then(()=>{box.getContext('2d').drawImage(art,0,0,240,240,0,0,240,240);document.querySelector('#play').onclick=run;document.querySelector('#stop').onclick=()=>cancel?.();if(!matchMedia("(prefers-reduced-motion: reduce)").matches)run()})
+</script></html>

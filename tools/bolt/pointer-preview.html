@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小蓝和鼠标</title>
+<style>
+body{font:16px/1.7 system-ui;background:#eef5ff;color:#162e51;max-width:780px;margin:6vh auto;text-align:center;padding:0 15px}
+main{background:linear-gradient(150deg,#fff,#d5e9ff);border:1px solid #c0dcff;border-radius:32px;padding:32px 12px}
+h1{font-size:29px;margin:0}p{margin:6px auto;color:#465d7d}
+#stage{height:360px;display:grid;place-items:center;position:relative;overflow:hidden}
+#host{position:relative;width:240px;height:240px;pointer-events:none}
+#stage:before{content:"";position:absolute;width:332px;height:332px;border:2px dashed #7babe08a;border-radius:50%}
+button{border-radius:20px;padding:7px 17px;font:inherit;color:#194c92;background:white;border:1px solid #c2dbfa;margin:5px;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#1859ae}
+small{display:block;color:#556b86;margin-top:18px}
+</style>
+<main>
+<h1>小蓝和鼠标</h1>
+<p>从虚线圈外慢慢靠近小蓝的手，停一下。</p>
+<label>试试光标形状 <select id="cursor"><option value="default">箭头</option><option value="pointer">小手</option><option value="text">文本</option><option value="grab">抓取</option><option value="crosshair">十字</option><option value="zoom-in">放大</option><option value="ew-resize">调整宽度</option><option value="not-allowed">禁止</option></select></label>
+<div id="stage" style="cursor:default"><div id="host"></div></div>
+<div id="modes"><button>摸一摸</button><button>拍两下</button><button aria-pressed="true">借来玩</button></div>
+<button id="sit">换成坐姿</button>
+</main>
+<small>预览可以选动作，省去了冷却时间。网页里小蓝会自己选，移开或点击就停止。</small>
+<script>
+/*runtime*/
+const paw=/*metadata*/;
+const img=new Image();
+img.src="data:image/webp;base64,/*atlas*/";
+const host=document.querySelector("#host"), shadow=host.attachShadow({mode:"closed"});
+const canvas=document.createElement("canvas");
+canvas.width=canvas.height=240;
+shadow.append(canvas);
+let mode=2,seated=false,player;
+globalThis.petAssets={bitmap:async()=>createImageBitmap(img)};
+function setup(){
+  player?.configure(null);
+  const i=seated?80:0;
+  const g=canvas.getContext("2d");
+  g.clearRect(0,0,240,240);
+  g.drawImage(img,0,i/8*240,240,240,0,0,240,240);
+  player=createBoltPointer({host,shadow,canvas,pose:()=>seated?"sit":"stand",choose:()=>["touch","pat","borrow"][mode],cooldownMs:0});
+  player.configure({id:"bolt",paw,assetRevision:"preview"});
+}
+document.querySelector("#cursor").onchange=e=>{document.querySelector("#stage").style.cursor=e.target.value;setup();};
+img.decode().then(setup);
+const buttons=document.querySelectorAll("#modes button");
+buttons.forEach((b,i)=>b.onclick=()=>{
+  mode=i;buttons.forEach(el=>el.setAttribute("aria-pressed",String(b===el)));setup();
+});
+document.querySelector("#sit").onclick=e=>{
+  seated=!seated;
+  e.target.textContent=seated?"换成站姿":"换成坐姿";
+  setup();
+};
+</script></html>
