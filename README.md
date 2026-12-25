@@ -4,11 +4,13 @@
 
 | 伙伴 | 素材版本 |
 | --- | --- |
-| 小蓝 | 2.21.0（插件 v1.34.0 起） |
+| 小蓝 | 2.22.0（插件 v1.39.1 起） |
 | 星环、芽芽、云朵 | 2.0.0 |
 | 钟羽、幼龙、发条 | 2.0.1（插件 v1.31.1 起） |
 
 [完整在线清单](https://raw.githubusercontent.com/cmes1024/CodexRestHelp-Pets/main/catalog.json) 中的版本描述文件包含原版清单。图片按 SHA-256 存放于 assets，复用时无需再次下载。保留 [v1.30.0 小蓝清单](https://raw.githubusercontent.com/cmes1024/CodexRestHelp-Pets/main/index.json) 兼容旧版插件。
+
+小蓝 2.22.0 的 17 张动作图集采用已验收的 WebP Q90。保持原始分辨率、帧率和透明度。仅在制作源图变更时运行 `node tools/bolt/split-atlases.cjs`，从源图重建无损分片后编码，避免重复压缩已发布的 Q90 图片。
 
 ## 开发
 

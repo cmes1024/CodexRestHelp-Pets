@@ -1,7 +1,7 @@
-// Authoring only (libwebp CLI). Decode complete rows once. Never re-quantize pixels.
+// Authoring only (libwebp CLI). Always split the source atlases, never a previously compressed part.
 const fs = require("node:fs"), {execFileSync} = require("node:child_process");
 const layout = require("./atlas-parts.json");
-const out="pet-assets/bolt-parts";
+const out=process.argv[2] || "pet-assets/bolt-parts";
 fs.mkdirSync(out,{recursive:true});
 const tmp=fs.mkdtempSync(require("node:os").tmpdir()+"/boltparts-");
 process.on("exit",()=>fs.rmSync(tmp,{recursive:true,force:true}));
@@ -25,6 +25,8 @@ for(const [name,parts] of Object.entries(layout)){
  for(const [key,count] of Object.entries(parts)){
   const h=count/8*240;
   const rgba=raw.subarray(offset,offset+1920*h*4);
+  // Recreate the lossless 2.21 part before encoding. Feeding raw PAM directly
+  // to cwebp uses a different color conversion than the reviewed WebP input.
   const data=run("cwebp",["-quiet","-lossless","-m","5","-","-o","-"],
     Buffer.concat([Buffer.from("P7\nWIDTH 1920\nHEIGHT "+h+"\nDEPTH 4\nMAXVAL 255\nTUPLTYPE RGB_ALPHA\nENDHDR\n"),rgba]));
   // Keep the extended WebP dimensions used by the package validator.
@@ -32,8 +34,17 @@ for(const [name,parts] of Object.entries(layout)){
   header.writeUInt32LE(data.length+18-8,4);
   header.writeUIntLE(h-1,27,3);
   if(data.toString("ascii",12,16)!=="VP8L")throw Error("Expected lossless WebP");
-  const image=Buffer.concat([header,data.subarray(12)]);
-  if(!pixels(image).equals(rgba))throw Error(key+" pixels changed");
+  const lossless=Buffer.concat([header,data.subarray(12)]);
+  if(!pixels(lossless).equals(rgba))throw Error(key+" pixels changed");
+  const input=tmp+"/part.webp";
+  fs.writeFileSync(input,lossless);
+  const image=execFileSync("cwebp",["-quiet","-q","90","-m","4","-metadata","icc",input,"-o","-"],
+    {maxBuffer:16*1024*1024});
+  const result=pixels(image);
+  if(image.toString("ascii",12,16)!=="VP8X" || image.readUIntLE(24,3)!==1919 ||
+      image.readUIntLE(27,3)!==h-1 || result.length!==rgba.length) throw Error(key+" dimensions changed");
+  for(let i=3;i<result.length;i+=4)
+    if(result[i]!==rgba[i])throw Error(key+" alpha changed");
   fs.writeFileSync(out+"/"+key+".webp",image);
   offset+=rgba.length;total+=image.length;
  }

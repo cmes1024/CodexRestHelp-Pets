@@ -1213,7 +1213,7 @@ test("在线发布保留小蓝旧清单，全部伙伴的素材和行为定义�
   const allEntries = parseCatalog(full,petSource,onlinePets);
   assert.equal(allEntries.length,localPets.length);
   assert.deepEqual(data.packages[0],full.packages[0]);
-  assert.equal(entry.minPluginVersion, "1.34.0");
+  assert.equal(entry.minPluginVersion, "1.39.1");
   const {petInventory} = await import("../../CodexRestHelp/extension/pet-updates.js");
   const {legacyPetSource} = await import("../../CodexRestHelp/extension/pet-online.js");
   const legacy = {...bolt,online:{source:legacyPetSource,sha256:entry.sha256}};
@@ -1469,4 +1469,32 @@ test("避免重复的坐姿衔接，但口渴和低电量仍优先",async()=>{
   low.actor.adapt({variety:{charge:.01,work:100}});
   await low.until(()=>low.actor.activity==="charge");
   assert.deepEqual(low.starts,["charge"]);
+});
+
+test("小蓝 2.22 仅替换已确认的分片，沿用 2.21 台词并保留原有订阅",async()=>{
+  const {sameDialogue}=await import("../../CodexRestHelp/extension/pet-schema.js");
+  const {offlineReplacement}=await import("../../CodexRestHelp/extension/pet-updates.js");
+  const {petSource}=await import("../../CodexRestHelp/extension/pet-online.js");
+  const old=JSON.parse(readFileSync("1008afc3016894af6a53b573329a6110f7632edc98b5454bb68b43aea17ea419.json"));
+  const entry=old.library.entries[0];
+  const {assets,version,...before}=JSON.parse(old.manifests[entry.manifest]);
+  const {assets:next,version:release,...after}=JSON.parse(bolt.manifests[0]);
+  assert.equal(release,"2.22.0");
+  assert.equal(version,"2.21.0");
+  assert.deepEqual(after,before);
+  assert.deepEqual(Object.keys(next),Object.keys(assets));
+  const layout=JSON.parse(readFileSync("tools/bolt/atlas-parts.json"));
+  const changed=Object.keys(assets).filter(k=>assets[k].sha256!==next[k].sha256);
+  assert.deepEqual(changed.sort(),Object.values(layout).flatMap(p=>Object.keys(p)).sort());
+  assert.equal(changed.reduce((n,k)=>n+next[k].bytes,0),7756310);
+  for(const k of changed) {
+    assert.equal(next[k].width,assets[k].width);
+    assert.equal(next[k].height,assets[k].height);
+  }
+  assert.ok(sameDialogue(entry.sha256,bolt.assetRevision));
+  assert.ok(!sameDialogue("0".repeat(64),bolt.assetRevision));
+  const previous={key:bolt.key,online:{source:petSource}};
+  assert.equal(offlineReplacement(bolt,previous).online.sha256,JSON.parse(readFileSync("index.json")).packages[0].sha256);
+  assert.equal(offlineReplacement(bolt,bolt).online,undefined);
+  assert.equal(offlineReplacement({...bolt,assetRevision:entry.sha256},previous).online,undefined);
 });

@@ -30,7 +30,7 @@ async function build() {
     const library = {schema:1,entries};
     const bytes = Buffer.from(JSON.stringify({library,manifests})+"\n");
     const sha256 = await digest(bytes);
-    const item = {id,name:pet.name,version:pet.version,minPluginVersion:pet.key===boltID ? "1.34.0" : pet.version==="2.0.1" ? "1.31.1" : "1.31.0",
+    const item = {id,name:pet.name,version:pet.version,minPluginVersion:pet.key===boltID ? "1.39.1" : pet.version==="2.0.1" ? "1.31.1" : "1.31.0",
       url:sha256+".json",sha256,size:bytes.length,assetBytes:entries.reduce((sum,e)=>sum+e.bytes,0)};
     const catalog = {schemaVersion:1,kind:"pets",packages:[item]};
     const [entry] = parseCatalog(catalog,petSource,onlinePets);
@@ -43,11 +43,12 @@ async function build() {
     await writeFile(join(out,item.url),bytes);
     if (id===boltID) await writeFile(join(out,"index.json"),JSON.stringify(catalog,null,2)+"\n");
     const icon = [...plan.files.values()].find(file=>file.sha256===plan.pet.refs.icon);
-    previews.push({id,name:pet.name,assetBytes:item.assetBytes,icon:assetPath(icon).slice("assets/".length)});
+    previews.push({id,name:pet.name,assetBytes:item.assetBytes,
+      ...(id===boltID ? {assetRevision:pet.sha256,descriptor:sha256} : {}),icon:assetPath(icon).slice("assets/".length)});
     packages.push(item);
     console.log(id,item.version,plan.files.size,"assets",item.assetBytes,"bytes");
   }
-  const hints = "// Display hints only. Installation always checks the live catalog.\nexport const previews = "+JSON.stringify(previews,null,2)+";\n";
+  const hints = "// Generated display hints and official offline release fingerprints. Online installs verify the live catalog.\nexport const previews = "+JSON.stringify(previews,null,2)+";\n";
   await writeFile(join(out,"pet-previews.js"),hints);
   const catalog = {schemaVersion:1,kind:"pets",packages};
   parseCatalog(catalog,petSource,onlinePets);
