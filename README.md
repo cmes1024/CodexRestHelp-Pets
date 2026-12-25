@@ -5,7 +5,7 @@
 - **做伙伴或交给其他 AI**　进入 [characters](characters/README.md)，一只伙伴一个文件夹。新检出后运行 `npm run pets:characters` 补齐可独立交付的文件。
 - **改公共绘制逻辑**　进入 [shared](shared/)，角色编排对照见 [docs/characters](docs/characters/README.md)。
 - **构建与检查**　工具在 [tools](tools/)，测试在 [tests](tests/)，输出在 dist，旧试验归入 archive。
-- **查发布版本**　见 [releases](releases/README.md)。根目录有 18 个旧清单依赖的兼容文件，后续新描述放入 releases。图片仍按哈希保存在 assets。
+- **查发布版本**　见 [releases](releases/README.md)。开发分支 dev 按伙伴归档描述，插件固定从发布分支 main 加载。图片仍按哈希保存在 assets。
 
 ## 安装与版本
 
@@ -46,7 +46,7 @@ node tools/bolt/preview-joints.cjs
 
 ```sh
 git clone -b dev https://github.com/cmes1024/CodexRestHelp.git
-git clone -b main https://github.com/cmes1024/CodexRestHelp-Pets.git
+git clone -b dev https://github.com/cmes1024/CodexRestHelp-Pets.git
 cd CodexRestHelp-Pets
 npm run pets:prepare
 npm test
@@ -63,4 +63,5 @@ npm run verify
 1. 线上 `assets/` 文件按 SHA-256 命名，旧文件不可覆盖或删除。`shared/asset-links.json` 将同内容的制作文件映射到线上文件。`pets:prepare` 按需还原可写副本并校验，不覆盖已有编辑。构建和测试会自动执行这一步。拉取新版本后若提示冲突，先把旧副本移到仓库外备份，再重新准备。
 2. 渲染或编辑图片后运行 `npm run pets:dedupe`。未发布的新图会退出忽略名单，提交前检查 git status，连同映射和各角色的 pet-assets/.gitignore 一起提交。若已有跟踪的源图新近被映射，使用 `git rm --cached -- 该源图路径` 仅从索引移除重复项，保留工作副本。
 3. 发布新版本前，审核清单摘要和最低插件版本。先在主仓库适配原版清单校验，并审核同步 dist/online-pets/pet-previews.js 到插件的 extension 目录。插件兼容后再更新线上目录。
-4. 从 dist/online-pets 按原相对路径复制新增的 assets/ 图片和 releases/ 版本描述，最后更新根目录 catalog.json 和 index.json。保留所有旧描述和图片。再次运行 `npm run pets:dedupe`、`npm test` 和 `npm run verify`。最后一项比对重建产物、插件预览及历史资源完整性。
+4. 在 dev 运行 `npm run pets:online`，检查产物后，将新增图片从 dist/online-pets/assets/ 补入 assets/，运行 `node tools/sync-dev.js` 按伙伴归档描述并更新开发清单。执行 `npm run pets:dedupe`、`npm test` 和 `npm run verify`。核对差异并提交到 dev。
+5. 获准发布时，在独立的 main 检出目录按[发布说明](releases/README.md)同步产物。禁止将 dev 整体合并到 main。

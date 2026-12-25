@@ -1483,12 +1483,12 @@ test("小蓝 2.22 仅替换已确认的分片，沿用 2.21 台词并保留原�
   const {sameDialogue}=await import("../../CodexRestHelp/extension/pet-schema.js");
   const {offlineReplacement}=await import("../../CodexRestHelp/extension/pet-updates.js");
   const {petSource}=await import("../../CodexRestHelp/extension/pet-online.js");
-  const old=JSON.parse(readFileSync("1008afc3016894af6a53b573329a6110f7632edc98b5454bb68b43aea17ea419.json"));
+  const old=JSON.parse(readFileSync("releases/bolt/1008afc3016894af6a53b573329a6110f7632edc98b5454bb68b43aea17ea419.json"));
   const entry=old.library.entries[0];
   const {assets,version,...before}=JSON.parse(old.manifests[entry.manifest]);
-  const prior=JSON.parse(readFileSync("6d5da2562a21d08dca1db88ae611d33df064bdf5a68739fb47874d8b3550cdb2.json"));
+  const prior=JSON.parse(readFileSync("releases/bolt/6d5da2562a21d08dca1db88ae611d33df064bdf5a68739fb47874d8b3550cdb2.json"));
   const {assets:next,version:release,...after}=JSON.parse(prior.manifests[prior.library.entries[0].manifest]);
-  const archived=JSON.parse(readFileSync("5349687ee64368f6818f0b4a1dd2b450571ecdad4085baa9103f898e3f458dac.json"));
+  const archived=JSON.parse(readFileSync("releases/bolt/5349687ee64368f6818f0b4a1dd2b450571ecdad4085baa9103f898e3f458dac.json"));
   const current=JSON.parse(archived.manifests[archived.library.entries[0].manifest]);
   assert.equal(current.version,"2.23.0");
   assert.deepEqual(current.dialogue,after.dialogue);
@@ -1516,7 +1516,7 @@ test("小蓝 2.22 仅替换已确认的分片，沿用 2.21 台词并保留原�
 
 test("小蓝 2.24 全套动作使用新关节，保持布局、动作时序、手部锚点和对话进度",async()=>{
   const {sameDialogue}=await import("../../CodexRestHelp/extension/pet-schema.js");
-  const old=JSON.parse(readFileSync("5349687ee64368f6818f0b4a1dd2b450571ecdad4085baa9103f898e3f458dac.json"));
+  const old=JSON.parse(readFileSync("releases/bolt/5349687ee64368f6818f0b4a1dd2b450571ecdad4085baa9103f898e3f458dac.json"));
   const entry=old.library.entries[0];
   const {assets,version,...previous}=JSON.parse(old.manifests[entry.manifest]);
   const {assets:next,version:release,...current}=JSON.parse(bolt.manifests[0]);
@@ -1533,7 +1533,7 @@ test("小蓝 2.24 全套动作使用新关节，保持布局、动作时序、�
 
 test("小蓝 2.24.1 仅替换叠眼的八张图集，保留动作配置和对话进度", async () => {
   const {sameDialogue}=await import("../../CodexRestHelp/extension/pet-schema.js");
-  const old=JSON.parse(readFileSync("4b917ccff465fe5f252a88b140f4e63d8f198891eea96352d3b5969595a547e3.json"));
+  const old=JSON.parse(readFileSync("releases/bolt/4b917ccff465fe5f252a88b140f4e63d8f198891eea96352d3b5969595a547e3.json"));
   const entry=old.library.entries[0];
   const {assets,version,...previous}=JSON.parse(old.manifests[entry.manifest]);
   const {assets:next,version:release,...current}=JSON.parse(bolt.manifests[0]);

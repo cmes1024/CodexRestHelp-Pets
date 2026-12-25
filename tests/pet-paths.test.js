@@ -3,19 +3,25 @@ import assert from "node:assert/strict";
 import {existsSync,readFileSync} from "node:fs";
 import {digest,downloadResource,parseCatalog} from "../../CodexRestHelp/extension/resource-core.js";
 import {assetPath,onlinePets,petSource,legacyPetSource} from "../../CodexRestHelp/extension/pet-online.js";
-import {descriptorPath,rootDescriptors} from "../tools/release-path.js";
+import {descriptorPath,devDescriptorPath,developmentCatalog,rootDescriptors} from "../tools/release-path.js";
 import {companions} from "../shared/catalog.js";
 
 const catalog = JSON.parse(readFileSync("catalog.json"));
 test("新描述走 releases，历史地址和图片路径保留，插件可以解析两种来源",async t=>{
   const prefix = new URL(".",petSource).href;
   for (const file of rootDescriptors) {
-    assert.equal(descriptorPath(await digest(readFileSync(file))),file);
+    assert.equal(descriptorPath(file.slice(0,-5)),file);
   }
   for (const [data,source] of [[catalog,petSource],[JSON.parse(readFileSync("index.json")),legacyPetSource]]) {
+    const devSource = source.replace("/main/", "/dev/");
+    for (const e of parseCatalog(developmentCatalog(data),devSource,onlinePets)) {
+      const path = devDescriptorPath(e.id,e.sha256);
+      assert.equal(e.url,new URL(path,devSource).href);
+      assert.equal(await digest(readFileSync(path)),e.sha256);
+    }
     for (const e of parseCatalog(data,source,onlinePets)) {
-      assert.equal(e.url,prefix+descriptorPath(e.sha256));
       assert.equal(await digest(readFileSync(descriptorPath(e.sha256))),e.sha256);
+      assert.equal(e.url,prefix+descriptorPath(e.sha256));
     }
   }
   // Whitespace yields a new descriptor fingerprint without changing the signed-off manifest.
