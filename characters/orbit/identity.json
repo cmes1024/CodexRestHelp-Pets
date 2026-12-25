@@ -1,0 +1,11 @@
+{
+  "id": "orbit",
+  "name": "星环",
+  "en": "Orbit",
+  "tap": "一起绕一圈？",
+  "double": "进入星轨！",
+  "call": "收到星际信号！",
+  "group": "swiss",
+  "icon": "pet-orbit-icon.webp",
+  "prefix": "pet-orbit-"
+}

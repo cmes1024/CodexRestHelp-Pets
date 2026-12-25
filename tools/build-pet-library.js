@@ -1,7 +1,7 @@
-import { addActivities } from "./bolt/activities.js";
+import { addActivities } from "../characters/bolt/tools/bolt/activities.js";
 // Reproducible offline library. No browser or third-party image libraries needed.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { companions } from "../pet-assets/catalog.js";
+import { companions } from "../shared/catalog.js";
 import {
   actions,
   classicLayouts,
@@ -11,9 +11,10 @@ import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { deflateSync, crc32 } from "node:zlib";
 
-const out = process.argv[2] || "dist/CodexPets-v2.24";
-const index = { schema: 1, libraryId: "codexrest", revision: 24, entries: [] };
-const portraits = JSON.parse(readFileSync("pet-assets/portrait-sources.json","utf8"));
+const out = process.argv[2] || "dist/CodexPets-v2.25";
+const index = { schema: 1, libraryId: "codexrest", revision: 25, entries: [] };
+const portraits = Object.assign({}, ...["owl","draco","tick"].map(id =>
+  JSON.parse(readFileSync(join("characters",id,"pet-assets/portrait-sources.json"),"utf8"))));
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 function save(path, data) {
   mkdirSync(join(out, path, ".."), { recursive: true });
@@ -21,6 +22,7 @@ function save(path, data) {
 }
 function pack(kind, key, name, group, build) {
   const version = key === "codexrest/bolt" ? "2.24.1" :
+    key === "codexrest/orbit" ? "2.1.0" :
     Object.hasOwn(portraits,key.split("/")[1]) ? "2.0.1" : "2.0.0";
   const root =
     (kind === "pet" ? "pets/" : "shared/") +
@@ -92,6 +94,7 @@ const common = pack(
   },
 );
 for (const { id, name, group } of companions) {
+  const read = file => readFileSync(join("characters", id, "pet-assets", file));
   pack("pet", "codexrest/" + id, name, group, (p, asset) => {
     p.dependencies = { base: common };
     p.badge = "base:badge";
@@ -103,18 +106,34 @@ for (const { id, name, group } of companions) {
     asset(
       "icon",
       "images/icon.webp",
-      readFileSync("pet-assets/pet-" + id + "-icon.webp"),
+      read("pet-" + id + "-icon.webp"),
     );
     asset(
       "poses",
       "images/poses.png",
-      readFileSync("pet-assets/" + id + ".png"),
+      read(id + ".png"),
     );
+    if (id === "orbit") {
+      p.engineMin = "2.1.0";
+      p.activities = ["rest", "observe"].map(name => {
+        asset(name, "motion/" + name + ".webp",
+          read("pet-motion-orbit-" + name + ".webp"));
+        const part = (start, end, fps) => ({
+          asset: name, cell: [240, 240], columns: 8, frames: 112, start, end, fps,
+        });
+        return {
+          id: name, weight: 40, seconds: name === "rest" ? [45, 90] : [32, 60],
+          enter: [part(0, 32, 24)],
+          loop: part(32, 80, 12),
+          gestures: [{ every: name === "rest" ? [16, 32] : [7, 16], clip: part(80, 112, 20) }],
+        };
+      });
+    }
     if (id === "bolt") {
-      asset("clip-pickup","motion/pickup.webp",readFileSync("pet-assets/bolt-parts/joint-pickup.webp"));
+      asset("clip-pickup","motion/pickup.webp",read("bolt-parts/joint-pickup.webp"));
       p.clips.pickup={asset:"clip-pickup",player:"pickup-v1"};
-      addActivities(p, asset, (name) => readFileSync("pet-assets/" + name));
-      p.dialogue = JSON.parse(readFileSync("pet-assets/bolt-dialogue.json", "utf8"));
+      addActivities(p, asset, read);
+      p.dialogue = JSON.parse(read("bolt-dialogue.json"));
     }
     for (const slot of classicSlots(id)) {
       const i = actions.indexOf(slot);
@@ -123,7 +142,7 @@ for (const { id, name, group } of companions) {
       asset(
         key,
         "motion/" + slot + ".webp",
-        readFileSync(id==="bolt" && ["sleep","wake","seated"].includes(slot) ? "pet-assets/bolt-parts/joint-"+slot+".webp" : "pet-assets/pet-motion-" + id + "-" + suffix + ".webp"),
+        read(id==="bolt" && ["sleep","wake","seated"].includes(slot) ? "bolt-parts/joint-"+slot+".webp" : "pet-motion-" + id + "-" + suffix + ".webp"),
       );
       const clip = (p.clips[slot] = { asset: key });
       if (i >= 0) clip.layout = "base:" + slot;

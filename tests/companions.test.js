@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { companions } from "../pet-assets/catalog.js";
+import { companions } from "../shared/catalog.js";
 import { selection, change } from "../../CodexRestHelp/extension/companions.js";
 
 test("六只伙伴的缩略图和九组动画完整", () => {
@@ -12,7 +12,7 @@ test("六只伙伴的缩略图和九组动画完整", () => {
       ...Array.from({ length: 9 }, (_, i) => pet.prefix + i + ".webp"),
     ]) {
       const data = readFileSync(
-        new URL("../pet-assets/" + file, import.meta.url),
+        new URL("../characters/" + pet.id + "/pet-assets/" + file, import.meta.url),
       );
       assert.equal(data.toString("ascii", 8, 12), "WEBP");
     }

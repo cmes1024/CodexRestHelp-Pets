@@ -1,0 +1,11 @@
+{
+  "id": "owl",
+  "name": "钟羽",
+  "en": "Owl",
+  "tap": "咕咕，我醒着。",
+  "double": "羽毛送给你！",
+  "call": "咕咕！",
+  "group": "forest",
+  "icon": "pet-owl-icon.webp",
+  "prefix": "pet-owl-"
+}

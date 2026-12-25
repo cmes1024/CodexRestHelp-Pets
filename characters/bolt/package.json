@@ -1,0 +1,14 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "render": "node tools/bolt/build.cjs",
+    "leisure": "node tools/bolt/build-leisure.cjs && node tools/bolt/split-atlases.cjs",
+    "explore": "node experiments/bolt-quote/render.cjs && node experiments/bolt-quote/low.cjs",
+    "joints": "node experiments/bolt-tug/release.cjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.50.0",
+    "three": "0.180.0"
+  }
+}

@@ -6,7 +6,7 @@ const { chromium } = require("playwright"),
 const asset = (name) =>
   path.resolve(
     __dirname,
-    name.endsWith(".webp") ? "../pet-assets" : "../../CodexRestHelp/extension",
+    name.endsWith(".webp") ? "../characters/bolt/pet-assets" : "../../CodexRestHelp/extension",
     name,
   );
 (async () => {
@@ -51,6 +51,7 @@ const asset = (name) =>
           playing() {},
         });
         player.configure({ pet: { id: "bolt" }, interactive: true });
+        window.testPlayer = player;
         window.tryDrop = async () => {
           const stage = document.getElementById("stage");
           player.cancel();
@@ -100,6 +101,10 @@ const asset = (name) =>
                 throw Error("吸顶测试未实际滚动");
             }
             if (!player.drop()) throw Error("未发现" + style);
+            document.body.dispatchEvent(new PointerEvent("pointerdown", {
+              bubbles: true, clientX: 15, clientY: 15,
+            }));
+            if (!player.waitingForDrop) throw Error("点击别处取消了拖放探索");
             await new Promise((resolve) => setTimeout(resolve, 600));
             now += 4000;
             queue.splice(0).forEach((fn) => fn(now));
@@ -331,7 +336,9 @@ const asset = (name) =>
             CSS.highlights.size === 0;
           if (stop) {
             tick(4600);
-            window.dispatchEvent(new Event(stop));
+            if (stop === "pointerdown")
+              host.dispatchEvent(new PointerEvent(stop, { bubbles: true }));
+            else window.dispatchEvent(new Event(stop));
             if (player.active) throw Error("延长段未及时停止");
           }
           tick(5800);
@@ -371,6 +378,25 @@ const asset = (name) =>
     await p.keyboard.press("Backspace");
     assert.equal(await p.evaluate(() => window.canRoam()), false);
     await p.evaluate(() => document.querySelector("#test-search").remove());
+    await p.evaluate(async () => {
+      document.querySelector("#stage").innerHTML = "<span>果</span>";
+      const button = document.createElement("button");
+      button.id = "unrelated";
+      button.textContent = "其他操作";
+      button.onclick = () => button.textContent = "已点击";
+      document.body.append(button);
+      await window.testPlayer.start();
+    });
+    const active = () => p.evaluate(() => window.testPlayer.active);
+    assert(await active());
+    await p.mouse.click(550, 40);
+    assert(await active(), "点击空白不打断探索");
+    await p.click("#unrelated");
+    assert.equal(await p.textContent("#unrelated"), "已点击");
+    assert(await active(), "点击无关按钮不打断探索");
+    await p.click("#stage span");
+    assert.equal(await active(), false, "点击正在探索的物品应停止");
+    await p.evaluate(() => document.querySelector("#unrelated").remove());
     for (const [kind, html] of [
       ["quote", '<span>"</span>'],
       ["char", "<span>果</span>"],

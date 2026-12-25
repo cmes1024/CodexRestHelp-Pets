@@ -1,0 +1,11 @@
+# Shared dependencies and reference sheets restored by npm run pets:characters
+/*/handoff-hashes.json
+/*/references/
+/*/tools/*.js
+/*/tools/*.cjs
+/*/LICENSE
+/*/pet.json
+/*/layouts.json
+/*/asset-map.json
+/*/production.md
+/*/repertoire.md

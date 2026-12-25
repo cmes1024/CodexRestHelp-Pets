@@ -10,7 +10,7 @@ test("小蓝探索图集与三维动作手眼坐标一致", () => {
   const ctx = {};
   runInNewContext(source.replace("const tracks=", "globalThis.data="), ctx);
   const art = readFileSync(
-    new URL("../pet-assets/pet-motion-bolt-explore.webp", import.meta.url),
+    new URL("../characters/bolt/pet-assets/pet-motion-bolt-explore.webp", import.meta.url),
   );
   assert.equal(ctx.data.length, 205);
   assert.equal(art.readUIntLE(24, 3) + 1, 16 * 240);
@@ -114,7 +114,7 @@ test("低处抓取和放回的手部坐标贴近脚侧，衔接共用动作", ()
     ctx,
   );
   const art = readFileSync(
-    new URL("../pet-assets/pet-motion-bolt-low.webp", import.meta.url),
+    new URL("../characters/bolt/pet-assets/pet-motion-bolt-low.webp", import.meta.url),
   );
   assert.equal(ctx.low.length, 128);
   assert.equal(art.readUIntLE(24, 3) + 1, 16 * 240);

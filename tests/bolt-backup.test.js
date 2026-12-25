@@ -5,7 +5,7 @@ import {remember, recall, events} from "../../CodexRestHelp/extension/bolt-memor
 import {drawLine} from "../../CodexRestHelp/extension/pet-dialogue.js";
 import {makeBackup, validateBackup, lineKey, limit} from "../../CodexRestHelp/extension/bolt-backup.js";
 
-const dialogue = JSON.parse(readFileSync("pet-assets/bolt-dialogue.json","utf8"));
+const dialogue = JSON.parse(readFileSync("characters/bolt/pet-assets/bolt-dialogue.json","utf8"));
 function sample() {
   const now = Date.now();
   let memory = remember(null, "read", now - 2*86400000);

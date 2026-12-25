@@ -1,0 +1,11 @@
+{
+  "id": "tick",
+  "name": "发条",
+  "en": "Tick",
+  "tap": "帮我上发条？",
+  "double": "叮铃铃！",
+  "call": "叮！",
+  "group": "flip",
+  "icon": "pet-tick-icon.webp",
+  "prefix": "pet-tick-"
+}

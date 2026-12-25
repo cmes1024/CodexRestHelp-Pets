@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "render": "node tools/build-companions.cjs && node tools/build-companions.cjs --walk"
+  },
+  "devDependencies": {
+    "playwright": "^1.50.0"
+  }
+}

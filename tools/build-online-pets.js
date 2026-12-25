@@ -1,3 +1,4 @@
+import {descriptorPath} from "./release-path.js";
 import {readFile,mkdir,writeFile,mkdtemp,rm} from "node:fs/promises";
 import {join} from "node:path";
 import {execFileSync} from "node:child_process";
@@ -18,6 +19,7 @@ async function build() {
   const index = JSON.parse(await read("library.json"));
   const out = process.argv[3] || "dist/online-pets";
   await mkdir(join(out,"assets"),{recursive:true});
+  await mkdir(join(out,"releases"),{recursive:true});
   const packages = [], previews = [];
   for (const id of officialIDs) {
     const pet = index.entries.find(e=>e.key===id && e.kind==="pet");
@@ -30,8 +32,8 @@ async function build() {
     const library = {schema:1,entries};
     const bytes = Buffer.from(JSON.stringify({library,manifests})+"\n");
     const sha256 = await digest(bytes);
-    const item = {id,name:pet.name,version:pet.version,minPluginVersion:pet.key===boltID ? "1.45.9" : pet.version==="2.0.1" ? "1.31.1" : "1.31.0",
-      url:sha256+".json",sha256,size:bytes.length,assetBytes:entries.reduce((sum,e)=>sum+e.bytes,0)};
+    const item = {id,name:pet.name,version:pet.version,minPluginVersion:pet.key===boltID ? "1.45.9" : pet.key==="codexrest/orbit" && pet.version==="2.1.0" ? "1.45.10" : pet.version==="2.0.1" ? "1.31.1" : "1.31.0",
+      url:descriptorPath(sha256),sha256,size:bytes.length,assetBytes:entries.reduce((sum,e)=>sum+e.bytes,0)};
     const catalog = {schemaVersion:1,kind:"pets",packages:[item]};
     const [entry] = parseCatalog(catalog,petSource,onlinePets);
     const plan = await readDescriptor(bytes,entry);

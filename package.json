@@ -2,7 +2,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "pets:prepare": "node tools/asset-links.js",
+    "pets:prepare": "node tools/asset-links.js && node characters/create.js --prepare",
+    "pets:characters": "npm run pets:prepare && node characters/create.js",
     "pets:dedupe": "node tools/asset-links.js --dedupe",
     "pets:package": "npm run pets:prepare && node tools/package-pets.js",
     "pets:build": "npm run pets:prepare && node tools/build-pet-library.js",

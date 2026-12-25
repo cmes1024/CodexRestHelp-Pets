@@ -1,0 +1,11 @@
+{
+  "id": "bolt",
+  "name": "小蓝",
+  "en": "Bolt",
+  "tap": "信号满格！",
+  "double": "能量充好啦！",
+  "call": "滴滴！",
+  "group": "swiss",
+  "icon": "pet-bolt-icon.webp",
+  "prefix": "pet-bolt-"
+}

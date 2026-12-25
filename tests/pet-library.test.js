@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { companions } from "../pet-assets/catalog.js";
+import { companions } from "../shared/catalog.js";
 import {
   catalog,
   selection,
@@ -47,13 +47,13 @@ const decode = async (blob) => {
       };
 };
 
-function motionSource(slot){
+function motionSource(id,slot){
  const name={"pet-motion-bolt-4.webp":"sleep","pet-motion-bolt-8.webp":"wake","pet-motion-bolt-seated.webp":"seated","pet-motion-bolt-pickup.webp":"pickup"}[slot];
- return readFileSync("pet-assets/"+(name?"bolt-parts/joint-"+name+".webp":slot));
+ return readFileSync("characters/"+id+"/pet-assets/"+(name?"bolt-parts/joint-"+name+".webp":slot));
 }
 test("小蓝正式图集全部匹配，云朵独立提供低帧率待机", async () => {
   const blobs = await prepare(source, plans, decode);
-  assert.equal(blobs.size, 102);
+  assert.equal(blobs.size, 104);
   for (const [slot, hash] of Object.entries(bolt.refs)) {
     if (
       slot.startsWith("activity:") ||
@@ -62,7 +62,7 @@ test("小蓝正式图集全部匹配，云朵独立提供低帧率待机", async
       continue;
     assert.deepEqual(
       Buffer.from(await blobs.get(hash).arrayBuffer()),
-      motionSource(slot),
+      motionSource(bolt.id,slot),
     );
   }
   assert.equal(cloud.refs.icon, cloud.refs.still);
@@ -194,11 +194,11 @@ test("全部外置伙伴保留 ID、动作顺序、原图字节及固定与每�
     assert.equal(base.group, p.group);
     assert.equal(
       p.refs.icon,
-      await digest(new Blob([readFileSync("pet-assets/" + base.icon)])),
+      await digest(new Blob([readFileSync("characters/" + p.id + "/pet-assets/" + base.icon)])),
     );
     assert.equal(
       p.refs[p.id + ".png"],
-      await digest(new Blob([readFileSync("pet-assets/" + p.id + ".png")])),
+      await digest(new Blob([readFileSync("characters/" + p.id + "/pet-assets/" + p.id + ".png")])),
     );
     for (const action of classicSlots(p.id)) {
       const n = actions.indexOf(action);
@@ -206,7 +206,7 @@ test("全部外置伙伴保留 ID、动作顺序、原图字节及固定与每�
         "pet-motion-" + p.id + "-" + (n === -1 ? action : n) + ".webp";
       assert.equal(
         p.refs[slot],
-        await digest(new Blob([motionSource(slot)])),
+        await digest(new Blob([motionSource(p.id,slot)])),
       );
       if (n >= 0) assert.equal(p.clips[n].slot, slot);
       sheets++;
@@ -343,9 +343,12 @@ test("自主活动可复用本包待机图集，拒绝越界分段", async () =>
   await assert.rejects(inspect(await fixture(999)), /越界/);
 });
 
-test("四种活动按素材定义持续，逆向起身，重复通知不重置，滚动次数有限", async () => {
+test("小蓝和星环的活动按素材定义持续，逆向起身，重复通知不重置，滚动次数有限", async () => {
   const { runInNewContext } = await import("node:vm");
-  for (const activity of bolt.activities) {
+  const orbit = localPets.find(p => p.id === "orbit");
+  assert.deepEqual(orbit.activities.map(a => a.id), ["rest", "observe"]);
+  for (const companion of [bolt, orbit]) for (const activity of companion.activities) {
+    const initialDelay = companion === bolt ? 8000 : 15000;
     let time = 0,
       next,
       done = false,
@@ -362,7 +365,7 @@ test("四种活动按素材定义持续，逆向起身，重复通知不重置�
       },
     };
     runInNewContext(readFileSync("../CodexRestHelp/extension/pet-behavior.js", "utf8"), context);
-    const pet = { ...bolt, activities: [activity] };
+    const pet = { ...companion, activities: [activity] };
     const frames = [];
     const actor = context.createPetBehavior({
       now: () => time,
@@ -386,15 +389,16 @@ test("四种活动按素材定义持续，逆向起身，重复通知不重置�
     });
     actor.configure(pet);
     await next();
-    assert.equal(time, 8000);
+    assert.equal(time, initialDelay);
     for (let i = 0; !done && i < 10000; i++) {
       actor.configure(pet);
       await next();
     }
+    if (companion === orbit) assert.ok(frames.some(([, i]) => i === 111));
     assert.equal(starts, 1);
     assert.ok(done);
-    assert.ok(time >= 8000 + activity.seconds[0] * 1000);
-    assert.ok(time < 8000 + activity.seconds[0] * 1000 + 15000);
+    assert.ok(time >= initialDelay + activity.seconds[0] * 1000);
+    assert.ok(time < initialDelay + activity.seconds[0] * 1000 + 15000);
     assert.deepEqual(frames[0], frames.at(-1));
     assert.equal(
       frames.filter(([s, i]) => s === "activity:rest" && i === 135).length,
@@ -1118,7 +1122,7 @@ test("同一星期的四个本地时段有不同闲聊，每个时段只插入�
 });
 
 test("台词随素材导入，画廊只分发能力标志，旧包和其他伙伴不会继承小蓝台词", () => {
-  assert.deepEqual(bolt.dialogue, JSON.parse(readFileSync("pet-assets/bolt-dialogue.json")));
+  assert.deepEqual(bolt.dialogue, JSON.parse(readFileSync("characters/bolt/pet-assets/bolt-dialogue.json")));
   assert.ok(localPets.slice(1).every(p => !p.dialogue));
   const cards = catalog({localPets});
   assert.deepEqual(cards.filter(p => p.hasDialogue).map(p => p.id), ["bolt"]);
@@ -1224,7 +1228,7 @@ test("在线发布保留小蓝旧清单，全部伙伴的素材和行为定义�
   assert.equal(petInventory([legacy])[bolt.key].source,petSource);
   assert.deepEqual(catalog({localPets:[legacy]}),catalog({localPets:[bolt]}));
   for (const item of allEntries) {
-    const bytes=readFileSync(join(out,item.url.split("/").pop()));
+    const bytes=readFileSync(join(out,item.url.slice(petSource.lastIndexOf("/")+1)));
     const remote=await onlinePets.decode(bytes,item);
     const offline=plans.find(p=>p.pet.key===item.id);
     assert.deepEqual(remote,offline);
@@ -1494,7 +1498,7 @@ test("小蓝 2.22 仅替换已确认的分片，沿用 2.21 台词并保留原�
   assert.equal(version,"2.21.0");
   assert.deepEqual(after,before);
   assert.deepEqual(Object.keys(next),Object.keys(assets));
-  const layout=JSON.parse(readFileSync("tools/bolt/atlas-parts.json"));
+  const layout=JSON.parse(readFileSync("characters/bolt/tools/bolt/atlas-parts.json"));
   const changed=Object.keys(assets).filter(k=>assets[k].sha256!==next[k].sha256);
   assert.deepEqual(changed.sort(),Object.values(layout).flatMap(p=>Object.keys(p)).sort());
   assert.equal(changed.reduce((n,k)=>n+next[k].bytes,0),7756310);

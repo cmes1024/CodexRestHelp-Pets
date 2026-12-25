@@ -4,7 +4,7 @@ import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
 import {remember, outlook, recall} from "../../CodexRestHelp/extension/bolt-memory.js";
 
-const {memory} = JSON.parse(readFileSync("pet-assets/bolt-dialogue.json"));
+const {memory} = JSON.parse(readFileSync("characters/bolt/pet-assets/bolt-dialogue.json"));
 const start = new Date(2026,11,21,11).getTime();
 const day = 86400000;
 

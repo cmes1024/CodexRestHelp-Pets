@@ -4,7 +4,7 @@ import {readFileSync} from "node:fs";
 import {remember, recall, outlook, diaryPages} from "../../CodexRestHelp/extension/bolt-memory.js";
 import {makeBackup, validateBackup, limit} from "../../CodexRestHelp/extension/bolt-backup.js";
 import {advance, variety} from "../../CodexRestHelp/extension/bolt-life.js";
-const templates = JSON.parse(readFileSync("pet-assets/bolt-dialogue.json")).memory;
+const templates = JSON.parse(readFileSync("characters/bolt/pet-assets/bolt-dialogue.json")).memory;
 const date = (day,sec=0)=>+new Date(2026,0,1+day,12,0,sec);
 function feed(m,day,...events) {
   for (const [i,id] of events.entries()) m=remember(m,id,date(day,i*5),true,true);

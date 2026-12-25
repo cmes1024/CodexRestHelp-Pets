@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { companions } from "../pet-assets/catalog.js";
+import { companions } from "../shared/catalog.js";
 import "../../CodexRestHelp/extension/pet-art.js";
 
 test("每只伙伴的九组动作均指向完整的透明 WebP 图集", () => {
@@ -15,7 +15,7 @@ test("每只伙伴的九组动作均指向完整的透明 WebP 图集", () => {
       assert(!files.has(name), name);
       files.add(name);
       const data = readFileSync(
-        new URL("../pet-assets/" + name, import.meta.url),
+        new URL("../characters/" + id + "/pet-assets/" + name, import.meta.url),
       );
       assert.equal(data.toString("ascii", 8, 16), "WEBPVP8X", name);
       assert.equal(data.readUInt32LE(4) + 8, data.length, name);
@@ -51,7 +51,7 @@ test("入场步幅跟随位移，停下后才播放收步帧", () => {
 });
 
 test("走姿朝向和待机一致，向左向右入场都面朝前方", async () => {
-  await import("../tools/walk-frames.js");
+  await import("../shared/walk-frames.js");
   for (const { id } of companions) {
     const stop = new Error("sampled");
     let flip;
@@ -87,7 +87,7 @@ for (const id of ["bolt", "sprout", "orbit"]) {
       const file = motion.source(id, 6, pace);
       assert.equal(file, "pet-motion-" + id + "-" + pace + ".webp");
       const data = readFileSync(
-        new URL("../pet-assets/" + file, import.meta.url),
+        new URL("../characters/" + id + "/pet-assets/" + file, import.meta.url),
       );
       assert.equal(1 + data.readUIntLE(24, 3), 1920);
       assert.equal(1 + data.readUIntLE(27, 3), 1200);

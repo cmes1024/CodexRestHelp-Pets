@@ -1,0 +1,11 @@
+{
+  "id": "sprout",
+  "name": "芽芽",
+  "en": "Sprout",
+  "tap": "叶子有点痒。",
+  "double": "又长高了一点！",
+  "call": "新芽冒头啦！",
+  "group": "forest",
+  "icon": "pet-sprout-icon.webp",
+  "prefix": "pet-sprout-"
+}

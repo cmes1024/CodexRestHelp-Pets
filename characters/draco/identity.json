@@ -1,0 +1,11 @@
+{
+  "id": "draco",
+  "name": "幼龙",
+  "en": "Draco",
+  "tap": "要摸摸我的角吗？",
+  "double": "看我的小龙焰！",
+  "call": "龙焰亮啦！",
+  "group": "flip",
+  "icon": "pet-draco-icon.webp",
+  "prefix": "draco-"
+}

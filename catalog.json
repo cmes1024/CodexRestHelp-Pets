@@ -15,12 +15,12 @@
     {
       "id": "codexrest/orbit",
       "name": "星环",
-      "version": "2.0.0",
-      "minPluginVersion": "1.31.0",
-      "url": "7a0ace0adc4a68fb5bfeae272c0d87393f14003d3cfc471728aad84d3a0d4417.json",
-      "sha256": "7a0ace0adc4a68fb5bfeae272c0d87393f14003d3cfc471728aad84d3a0d4417",
-      "size": 7126,
-      "assetBytes": 5677633
+      "version": "2.1.0",
+      "minPluginVersion": "1.45.10",
+      "url": "cd4a64084d93290aa8a476482ca1448c2ccca95ae79ecd2eff789763b294f4f7.json",
+      "sha256": "cd4a64084d93290aa8a476482ca1448c2ccca95ae79ecd2eff789763b294f4f7",
+      "size": 9741,
+      "assetBytes": 8870751
     },
     {
       "id": "codexrest/sprout",
