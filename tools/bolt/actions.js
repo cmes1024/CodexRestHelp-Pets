@@ -82,11 +82,6 @@ globalThis.renderPet = function (action, i, n, c) {
   const f = awake ? Math.max(12, 41 - i) : rising ? t * 41 : 0;
   const ramp = (a, b) => ease((f - a) / (b - a));
   const arch = (a, b, d, e) => ramp(a, b) * (1 - ramp(d, e));
-  for (const { straight, thigh, ankle } of limbs) {
-    thigh.visible = sitting && f < 36;
-    for (const part of straight) part.visible = !thigh.visible;
-    ankle.position.set(0, -1.043, 0);
-  }
   if (sitting) {
     const seat = 1 - ramp(21, 36),
       turn = arch(10, 19, 21, 31),
@@ -127,7 +122,7 @@ globalThis.renderPet = function (action, i, n, c) {
     ant.rotation.x += 0.22 * rest + 0.09 * nod - 0.16 * lean;
     ant.rotation.z = 0.19 * turn - 0.13 * balance;
     for (const { leg, ankle, arm, side, shin, thigh } of limbs) {
-      if (thigh.visible) {
+      if (f < 36) {
         // Keep both feet planted. The forward knee is the intersection
         // of equal-radius circles centered at the hip and ankle.
         const z = torso.position.z,
@@ -176,5 +171,14 @@ globalThis.renderPet = function (action, i, n, c) {
     eye.position.y = -0.145 * shut;
     eye.position.z = 0.028 * shut;
   }
-  finishFrame(c, t, phase, scan, cheer, puff, rest, breathe);
+  // Recover the original foot targets in hip space. An airborne foot
+  // folds at the knee while the supporting foot keeps its contact point.
+  if (gait) for(const {leg,ankle} of limbs){
+    const stepUp=leg.position.y-1.043*cos(leg.rotation.x)-.36;
+    const shift=Math.max(0,stepUp)*.78;
+    leg.position.y-=shift;
+    ankle.position.add(V(0,shift,0).applyQuaternion(leg.quaternion.clone().invert()));
+  }
+  fitBoltLegs();
+  finishFrame(c, t, phase, scan, cheer, puff, rest, breathe, resolveBoltCell);
 };

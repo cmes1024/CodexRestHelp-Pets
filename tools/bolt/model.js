@@ -247,7 +247,8 @@ for (const side of [-1, 1]) {
   ]);
   round(arm, trim, -0.66, 0.237, 0.026);
   round(arm, gold, -0.65, 0.241, 0.015);
-  ball(arm, trim, -side * 0.082, -0.77, 0.103, 0.124, 0.139, 0.139).name = "Hand";
+  ball(arm, trim, -side * 0.082, -0.77, 0.103, 0.124, 0.139, 0.139).name =
+    "Hand";
   const badge = group(arm, side * 0.19, -0.59, 0.147);
   badge.rotation.y = side * 0.9;
   disk(badge, gold, 0, 0, 0, 0.091, 0.022);
@@ -255,26 +256,8 @@ for (const side of [-1, 1]) {
   ring(badge, gold, 0, 0, 0.025, 0.076, 0.013);
   const leg = group(root, side * 0.485, 0, 0);
   leg.name = side > 0 ? "Hip.R" : "Hip.L";
-  ball(leg, trim, 0, 0, 0, 0.324, 0.187, 0.32);
-  round(leg, gold, -0.057, 0.322, 0.015);
-  shell(
-    leg,
-    porcelain,
-    [
-      [-1.19, 0.08],
-      [-1.14, 0.347],
-      [-1.032, 0.421],
-      [-0.67, 0.401],
-      [-0.315, 0.354],
-      [-0.12, 0.325],
-      [-0.066, 0.182],
-    ],
-    1.03,
-  );
   const ankle = group(leg, 0, -1.043, 0);
   ankle.name = side > 0 ? "Foot.R" : "Foot.L";
-  round(leg, trim, -1.039, 0.41, 0.028, 1.03);
-  round(leg, gold, -1.023, 0.416, 0.012, 1.03);
   ball(ankle, trim, 0, -0.052, 0.163, 0.351, 0.269, 0.397);
   ball(ankle, porcelain, 0, -0.083, 0.184, 0.345, 0.272, 0.412);
   const sole = group(ankle, 0, -0.265, 0.138);
@@ -292,77 +275,84 @@ for (const side of [-1, 1]) {
     1.35,
   );
   round(sole, gold, -0.012, 0.369, 0.012, 1.35);
-  for (const [y, r, angle] of [
-    [-0.335, 0.111, 0.94],
-    [-0.886, 0.066, 1.21],
-  ]) {
-    const b = group(
-      leg,
-      side * (r > 0.09 ? 0.295 : 0.387),
-      y,
-      r > 0.09 ? 0.194 : 0.143,
-    );
-    b.rotation.y = side * angle;
-    disk(b, gold, 0, 0, 0, r + 0.019, 0.028);
-    disk(b, blue, 0, 0, 0.02, r, 0.022);
-    ring(b, gold, 0, 0, 0.033, r, 0.012);
-    ball(b, blue, 0, 0, 0.026, r * 0.87, r * 0.87, 0.02);
-  }
-  line(
-    leg,
-    shadowGold,
-    [
-      V(side * 0.255, -0.41, 0.255),
-      V(side * 0.179, -0.62, 0.362),
-      V(side * 0.169, -0.865, 0.391),
-    ],
-    0.007,
-  );
-  ball(leg, gold, side * 0.169, -0.865, 0.391, 0.025);
   limbs.push({ leg, ankle, arm, side });
 }
-// Split the short leg into two equal links for squatting. The ankle and
-// boot are shared with the straight leg, including the original flat sole.
+// One articulated leg for every Bolt atlas. Foot placement belongs to the
+// action. The front shield bisects the two cuffs and never swaps meshes.
 const halfLink = 1.043 / 2;
-for (const limb of limbs) {
-  const { leg, side, ankle } = limb;
-  limb.straight = leg.children.filter((part) => part !== ankle);
+const kneeCaps = limbs.map((limb) => {
+  const { leg, side } = limb;
   const thigh = (limb.thigh = group(leg));
   const shin = (limb.shin = group(thigh, 0, -halfLink, 0));
-  ball(thigh, trim, 0, 0, 0, 0.324, 0.187, 0.32);
-  round(thigh, gold, -0.057, 0.322, 0.015);
+  ball(thigh, trim, 0, 0, 0, 0.314, 0.18, 0.314);
   shell(
     thigh,
     porcelain,
     [
-      [-0.522, 0.287],
-      [-0.47, 0.346],
-      [-0.315, 0.354],
-      [-0.12, 0.325],
-      [-0.066, 0.182],
+      [-0.497, 0.226],
+      [-0.436, 0.333],
+      [-0.397, 0.351],
+      [-0.225, 0.348],
+      [-0.108, 0.319],
+      [-0.063, 0.19],
     ],
-    1.03,
+    1.015,
   );
-  ball(shin, trim, 0, 0, 0, 0.323, 0.309, 0.315);
-  const pivot = group(shin, side * 0.326, 0, 0);
-  pivot.rotation.y = (side * pi) / 2;
-  disk(pivot, gold, 0, 0, 0, 0.121, 0.04);
-  disk(pivot, blue, 0, 0, 0.022, 0.092, 0.027);
+  round(thigh, gold, -0.11, 0.314, 0.013);
   shell(
     shin,
     porcelain,
     [
-      [-0.602, 0.08],
-      [-0.52, 0.355],
-      [-0.37, 0.397],
-      [-0.17, 0.382],
-      [-0.036, 0.315],
+      [-0.591, 0.13],
+      [-0.52, 0.37],
+      [-0.429, 0.398],
+      [-0.242, 0.38],
+      [-0.102, 0.355],
+      [-0.067, 0.31],
     ],
-    1.02,
+    1.014,
   );
-  round(shin, trim, -0.44, 0.38, 0.023);
-  round(shin, gold, -0.423, 0.383, 0.014);
-  thigh.visible = false;
+  round(shin, trim, -0.493, 0.393, 0.02);
+  round(shin, gold, -0.465, 0.393, 0.012);
+  // Recessed graphite core, ceramic front shield and lateral bearing.
+  const cap = group(shin);
+  ball(cap, mat(0x494953, 0.45, 0.43), 0, 0, 0, 0.324, 0.29, 0.31);
+  const hood = mesh(
+    cap,
+    new T.SphereGeometry(1, 48, 24, 0.16, pi - 0.32, 0.28, pi - 0.56),
+    porcelain,
+  );
+  hood.scale.set(0.321, 0.25, 0.335);
+  const hub = group(cap, side * 0.31, 0, 0);
+  hub.rotation.y = (side * pi) / 2;
+  disk(hub, trim, 0, 0, 0, 0.144, 0.043);
+  disk(hub, gold, 0, 0, 0.026, 0.126, 0.025);
+  disk(hub, blue, 0, 0, 0.047, 0.091, 0.022);
+  ring(hub, gold, 0, 0, 0.056, 0.094, 0.009);
+  return cap;
+});
+function fitBoltLegs(angles) {
+  limbs.forEach(({ thigh, shin, ankle }, i) => {
+    const dy = -ankle.position.y,
+      dz = -ankle.position.z;
+    const span = Math.hypot(dy, dz);
+    const bend = angles?.[i] ?? Math.acos(Math.min(1, span / (2 * halfLink)));
+    // Retain the slight bend from the standing pose. The small adjustment
+    // in linkage length is hidden inside the cuffs, not applied to the boot.
+    const b = Math.max(0.095, bend);
+    const length = span / (2 * cos(b));
+    thigh.rotation.x = Math.atan2(dz, dy) - b;
+    shin.position.y = -length;
+    shin.rotation.x = 2 * b;
+    kneeCaps[i].rotation.x = -b;
+    if (
+      !Number.isFinite(length) ||
+      !thigh.visible ||
+      !shin.visible ||
+      Math.abs(ankle.position.x) > 1e-6
+    )
+      throw Error("Invalid Bolt linkage");
+  });
 }
 function pose(motion, cycles, breath, angle) {
   const smooth = (t) => 0.5 - 0.5 * cos(pi * Math.max(0, Math.min(1, t)));
@@ -393,6 +383,7 @@ function pose(motion, cycles, breath, angle) {
     const rise = 0.156 * lift * motion;
     leg.position.set(side * 0.485, 0.36 + rise + 1.043 * cos(arc), 0);
     leg.rotation.x = -arc;
+    ankle.position.set(0, -1.043, 0);
     ankle.rotation.x = arc + 0.105 * motion * sin(TAU * f) * lift;
     arm.rotation.x = side * 0.49 * motion * -cos(phase);
     arm.rotation.z = side * (0.43 + 0.035 * motion * sin(phase));
@@ -400,6 +391,7 @@ function pose(motion, cycles, breath, angle) {
   for (const { eye, side } of eyes)
     eye.visible =
       cos(angle + torso.rotation.y + head.rotation.y + side * 0.45) > 0.025;
+  fitBoltLegs();
   renderer.render(scene, camera);
 }
 window.pose = pose;
@@ -415,3 +407,41 @@ const yawn = ring(
   0.015,
 );
 yawn.visible = false;
+
+const resolveBoltCell = (() => {
+  const size = 240;
+  // Resolve the 720px render explicitly. WebGL-to-canvas drawImage
+  // can sample a single texel per pixel even at high smoothing.
+  const src = document.createElement("canvas");
+  src.width = src.height = 3 * size;
+  const pixels = src.getContext("2d", { willReadFrequently: true });
+  const cell = pixels.createImageData(size, size);
+  function resolve(c) {
+    pixels.clearRect(0, 0, src.width, src.height);
+    pixels.drawImage(c, 0, 0);
+    const rgba = pixels.getImageData(0, 0, src.width, src.height).data;
+    for (let y = 0; y < size; y++)
+      for (let x = 0; x < size; x++) {
+        let r = 0,
+          b = 0,
+          v = 0,
+          a = 0;
+        for (let dy = 0; dy < 3; dy++)
+          for (let dx = 0; dx < 3; dx++) {
+            const i = 4 * ((3 * y + dy) * src.width + 3 * x + dx),
+              w = rgba[i + 3];
+            r += rgba[i] * w;
+            v += rgba[i + 1] * w;
+            b += rgba[i + 2] * w;
+            a += w;
+          }
+        const j = 4 * (y * size + x);
+        cell.data[j] = r / (a || 1);
+        cell.data[j + 1] = v / (a || 1);
+        cell.data[j + 2] = b / (a || 1);
+        cell.data[j + 3] = a / 9;
+      }
+    return cell;
+  }
+  return resolve;
+})();

@@ -1217,7 +1217,7 @@ test("在线发布保留小蓝旧清单，全部伙伴的素材和行为定义�
   const allEntries = parseCatalog(full,petSource,onlinePets);
   assert.equal(allEntries.length,localPets.length);
   assert.deepEqual(data.packages[0],full.packages[0]);
-  assert.equal(entry.minPluginVersion, "1.42.0");
+  assert.equal(entry.minPluginVersion, "1.45.0");
   const {petInventory} = await import("../../CodexRestHelp/extension/pet-updates.js");
   const {legacyPetSource} = await import("../../CodexRestHelp/extension/pet-online.js");
   const legacy = {...bolt,online:{source:legacyPetSource,sha256:entry.sha256}};
@@ -1484,7 +1484,8 @@ test("小蓝 2.22 仅替换已确认的分片，沿用 2.21 台词并保留原�
   const {assets,version,...before}=JSON.parse(old.manifests[entry.manifest]);
   const prior=JSON.parse(readFileSync("6d5da2562a21d08dca1db88ae611d33df064bdf5a68739fb47874d8b3550cdb2.json"));
   const {assets:next,version:release,...after}=JSON.parse(prior.manifests[prior.library.entries[0].manifest]);
-  const current=JSON.parse(bolt.manifests[0]);
+  const archived=JSON.parse(readFileSync("5349687ee64368f6818f0b4a1dd2b450571ecdad4085baa9103f898e3f458dac.json"));
+  const current=JSON.parse(archived.manifests[archived.library.entries[0].manifest]);
   assert.equal(current.version,"2.23.0");
   assert.deepEqual(current.dialogue,after.dialogue);
   assert.deepEqual(Object.keys(current.assets).filter(k=>current.assets[k].sha256!==next[k]?.sha256).sort(),["clip-pickup","clip-seated","clip-sleep","clip-wake"]);
@@ -1507,4 +1508,21 @@ test("小蓝 2.22 仅替换已确认的分片，沿用 2.21 台词并保留原�
   assert.equal(offlineReplacement(bolt,previous).online.sha256,JSON.parse(readFileSync("index.json")).packages[0].sha256);
   assert.equal(offlineReplacement(bolt,bolt).online,undefined);
   assert.equal(offlineReplacement({...bolt,assetRevision:entry.sha256},previous).online,undefined);
+});
+
+test("小蓝 2.24 全套动作使用新关节，保持布局、动作时序、手部锚点和对话进度",async()=>{
+  const {sameDialogue}=await import("../../CodexRestHelp/extension/pet-schema.js");
+  const old=JSON.parse(readFileSync("5349687ee64368f6818f0b4a1dd2b450571ecdad4085baa9103f898e3f458dac.json"));
+  const entry=old.library.entries[0];
+  const {assets,version,...previous}=JSON.parse(old.manifests[entry.manifest]);
+  const {assets:next,version:release,...current}=JSON.parse(bolt.manifests[0]);
+  assert.equal(release,"2.24.0");
+  assert.equal(version,"2.23.0");
+  assert.deepEqual(current,previous);
+  assert.ok(sameDialogue(entry.sha256,bolt.assetRevision));
+  assert.deepEqual(Object.keys(next),Object.keys(assets));
+  for (const [name,asset] of Object.entries(assets)){
+    assert.notEqual(next[name].sha256,asset.sha256,name);
+    for(const field of ["width","height","path"])assert.equal(next[name][field],asset[field],name);
+  }
 });

@@ -8,11 +8,12 @@ export function addActivities(p, asset, read) {
   const ranges = new Map();
   const hashes = JSON.parse(read("bolt-parts/sources.json"));
   for (const [source, parts] of Object.entries(layout)) {
-    const digest = createHash("sha256").update(read("bolt-"+source+".webp")).digest("hex");
-    if (hashes[source] !== digest) throw Error("请先运行 node tools/bolt/split-atlases.cjs 更新 " + source);
     let offset = 0;
     ranges.set(source, Object.entries(parts).map(([key, frames]) => {
-      asset(key, "motion/" + key + ".webp", read("bolt-parts/" + key + ".webp"));
+      const data=read("bolt-parts/" + key + ".webp");
+      if(hashes[key]!==createHash("sha256").update(data).digest("hex"))
+        throw Error("分片与渲染记录不一致 "+key);
+      asset(key, "motion/" + key + ".webp", data);
       offset += frames;
       return { key, frames, offset: offset - frames };
     }));

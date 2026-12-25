@@ -2,6 +2,7 @@
 const fs = require("node:fs"),
   path = require("node:path"),
   { chromium } = require("playwright");
+const layout=require("./atlas-parts.json");
 const clips = {
   micro: { wipe: 64, tune: 64 },
   incident: { slip: 64, jolt: 64 },
@@ -51,7 +52,7 @@ const clips = {
       if (process.argv.includes("--rest") && activity !== "rest") continue;
       if (process.argv.includes("--stand") && activity !== "stand") continue;
       const { data, preview, tips } = await p.evaluate(
-        ({ activity, parts }) => {
+        ({ activity, parts, split }) => {
           const n = Object.values(parts).reduce((a, b) => a + b, 0);
           const size = 240;
           const sheet = document.createElement("canvas"),
@@ -65,39 +66,6 @@ const clips = {
           g.imageSmoothingQuality = h.imageSmoothingQuality = "high";
           h.fillStyle = "#bacbd6";
           h.fillRect(0, 0, sample.width, sample.height);
-          // Resolve the 720px render explicitly. WebGL-to-canvas drawImage
-          // can sample a single texel per pixel even at high smoothing.
-          const src = document.createElement("canvas");
-          src.width = src.height = 3 * size;
-          const pixels = src.getContext("2d", { willReadFrequently: true });
-          const cell = g.createImageData(size, size);
-          function resolve(c) {
-            pixels.clearRect(0, 0, src.width, src.height);
-            pixels.drawImage(c, 0, 0);
-            const rgba = pixels.getImageData(0, 0, src.width, src.height).data;
-            for (let y = 0; y < size; y++)
-              for (let x = 0; x < size; x++) {
-                let r = 0,
-                  b = 0,
-                  v = 0,
-                  a = 0;
-                for (let dy = 0; dy < 3; dy++)
-                  for (let dx = 0; dx < 3; dx++) {
-                    const i = 4 * ((3 * y + dy) * src.width + 3 * x + dx),
-                      w = rgba[i + 3];
-                    r += rgba[i] * w;
-                    v += rgba[i + 1] * w;
-                    b += rgba[i + 2] * w;
-                    a += w;
-                  }
-                const j = 4 * (y * size + x);
-                cell.data[j] = r / (a || 1);
-                cell.data[j + 1] = v / (a || 1);
-                cell.data[j + 2] = b / (a || 1);
-                cell.data[j + 3] = a / 9;
-              }
-            return cell;
-          }
           const tips = [];
           let k = 0,
             j = 0;
@@ -108,7 +76,7 @@ const clips = {
                 globalThis.checkServiceFrame(name, i + 1);
               if (activity === "paw") tips.push(globalThis.pawTip);
               g.putImageData(
-                resolve(c),
+                resolveBoltCell(c),
                 (k % 8) * size,
                 Math.floor(k / 8) * size,
               );
@@ -139,17 +107,18 @@ const clips = {
           return {
             tips,
             data: sheet
-              .toDataURL("image/webp", activity === "stand" ? 0.84 : 0.92)
+              .toDataURL(split ? "image/png" : "image/webp", 0.90)
               .split(",")[1],
             preview: sample.toDataURL().split(",")[1],
           };
         },
-        { activity, parts },
+        { activity, parts, split: !!layout[activity] },
       );
       const file = "bolt-" + activity;
       if (tips.length) fs.writeFileSync(path.resolve(__dirname,"../../pet-assets/bolt-paw.json"),JSON.stringify(tips));
+      fs.mkdirSync("dist",{recursive:true});
       fs.writeFileSync(
-        path.resolve(__dirname, "../../pet-assets", file + ".webp"),
+        path.resolve(__dirname, layout[activity] ? "../../dist/"+file+".png.source" : "../../pet-assets/"+file+".webp"),
         Buffer.from(data, "base64"),
       );
       fs.mkdirSync("dist", { recursive: true });

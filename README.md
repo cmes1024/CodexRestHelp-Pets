@@ -4,13 +4,33 @@
 
 | 伙伴 | 素材版本 |
 | --- | --- |
-| 小蓝 | 2.23.0（插件 v1.42.0 起） |
+| 小蓝 | 2.24.0（插件 v1.45.0 起） |
 | 星环、芽芽、云朵 | 2.0.0 |
 | 钟羽、幼龙、发条 | 2.0.1（插件 v1.31.1 起） |
 
 [完整在线清单](https://raw.githubusercontent.com/cmes1024/CodexRestHelp-Pets/main/catalog.json) 中的版本描述文件包含原版清单。图片按 SHA-256 存放于 assets，复用时无需再次下载。保留 [v1.30.0 小蓝清单](https://raw.githubusercontent.com/cmes1024/CodexRestHelp-Pets/main/index.json) 兼容旧版插件。
 
 小蓝 2.22.0 的 17 张动作图集采用已验收的 WebP Q90。保持原始分辨率、帧率和透明度。仅在制作源图变更时运行 `node tools/bolt/split-atlases.cjs`，从源图重建无损分片后编码，避免重复压缩已发布的 Q90 图片。
+
+## 小蓝 2.24 的动作制作与检查
+
+所有动作共用 `tools/bolt/model.js` 中的髋、膝、踝和护甲。修改模型后，在本仓库使用 Chrome、Playwright、Three r180 和 libwebp 重新渲染。活动分片由本轮生成的无损 PNG 编码，不使用旧 WebP 作为输入。下面的渲染命令会改写本地素材，仅在修改模型时执行。
+
+```sh
+npm run pets:prepare
+node tools/bolt/build.cjs
+node tools/bolt/build-leisure.cjs
+node tools/bolt/split-atlases.cjs
+node experiments/bolt-quote/render.cjs
+node experiments/bolt-quote/low.cjs
+node experiments/bolt-tug/release.cjs
+npm run pets:dedupe
+npm run pets:build
+node tools/bolt/check-joints.cjs
+node tools/bolt/preview-joints.cjs
+```
+
+用浏览器打开 `dist/bolt-2.24.html`，核对站立、坐下、躺卧、睡醒及各项活动的接缝。数值检查仅筛查相邻画面的明显跳变。正式发布前仍需同步新清单摘要和预览、运行发行校验。
 
 ## 开发
 

@@ -454,16 +454,28 @@
       }
       ant.rotation.z += 0.2 * sin(TAU * t) * wave;
     } else if (kind === "doze") {
-      const nod = ease(t) + 0.35 * pulse(t, 0, 0.26, 0.31, 0.51);
-      head.rotation.x += 0.334 * nod;
-      head.rotation.z -= 0.013 * nod;
-      ant.rotation.x += 0.22 * nod;
-      ant.rotation.z -= 0.16 * wave;
-      for (const {eye} of eyes) {
-        eye.scale.y *= 1 - 0.84 * nod;
-        eye.position.y -= 0.145 * nod;
-        eye.position.z += 0.028 * nod;
-      }
+      // Target the actual first sleeping pose, including the residual
+      // torso turn and wrist placement of the alert seated frame.
+      const nodes=[torso,head,ant,...limbs.map(l=>l.arm),...eyes.map(e=>e.eye)];
+      const awake=nodes.map(n=>[n.position.clone(),n.quaternion.clone(),n.scale.clone()]);
+      renderer.render=()=>{};
+      renderPet(4,0,72,scratch);
+      renderer.render=draw;
+      const blend=ease(t);
+      nodes.forEach((node,i)=>{
+        const [pos,q,scale]=awake[i];
+        node.position.lerp(pos,1-blend);
+        node.quaternion.slerp(q,1-blend);
+        node.scale.lerp(scale,1-blend);
+      });
+      const nod=.35*pulse(t,0,.26,.31,.51);
+      head.rotation.x+=.334*nod;
+      ant.rotation.x+=.22*nod;
+      ant.rotation.z-=.16*wave;
+      for(const {eye} of eyes) eye.scale.y*=1-.84*nod;
+      beacon.emissiveIntensity=1-.16*blend;
+      lightCore.material.opacity=.6*beacon.emissiveIntensity;
+      lightHalo.material.opacity=.4*beacon.emissiveIntensity;
     } else {
       const opening = kind === "boot";
       const game = kind === "game";
@@ -790,6 +802,7 @@
     else if (activity === "stand") standing(kind, t);
     else if (activity === "read") reading(kind, t);
     else if (activity === "rest") lounging(kind, t);
+    fitBoltLegs();
     draw(scene, camera);
     return renderer.domElement;
   };

@@ -170,10 +170,11 @@ const floorShadow = new T.Sprite(
 floorShadow.position.set(0, 0.012, 0);
 floorShadow.scale.set(3.35, 0.435, 1);
 scene.add(floorShadow);
-function finishFrame(c, t, phase, scan, cheer, puff, rest, breathe) {
+function finishFrame(c, t, phase, scan, cheer, puff, rest, breathe, resolveCell) {
   renderer.render(scene, camera);
   c.clearRect(0, 0, 240, 240);
-  c.drawImage(renderer.domElement, 0, 0, 240, 240);
+  if (resolveCell) c.putImageData(resolveCell(renderer.domElement),0,0);
+  else c.drawImage(renderer.domElement, 0, 0, 240, 240);
   c.save();
   if (scan) {
     c.globalAlpha = scan;

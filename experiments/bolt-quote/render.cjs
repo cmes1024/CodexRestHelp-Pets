@@ -39,12 +39,12 @@ const fs = require("node:fs"),
         );
       }
       return {
-        webp: canvas.toDataURL("image/webp", 0.93).split(",")[1],
+        webp: canvas.toDataURL("image/webp", 0.90).split(",")[1],
         tracks,
       };
     });
-    fs.writeFileSync("bolt.webp", Buffer.from(webp, "base64"));
-    fs.writeFileSync("tracks.json", JSON.stringify(tracks));
+    fs.writeFileSync(path.resolve(__dirname,"../../pet-assets/pet-motion-bolt-explore.webp"), Buffer.from(webp, "base64"));
+    require("node:assert/strict").deepEqual(tracks,require("./tracks.json"));
   } finally {
     await b.close();
   }

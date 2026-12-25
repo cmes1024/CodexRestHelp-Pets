@@ -287,11 +287,9 @@ function body(t) {
     watch[i].scale.y = 1 - 0.8 * blink;
   });
   yawn.visible = surprised > 0.65;
-  limbs.forEach(({ leg, ankle, straight, thigh, shin }, j) => {
+  limbs.forEach(({ leg, ankle, thigh, shin }, j) => {
     if (gait) {
       const g = gait.legs[j];
-      thigh.visible = false;
-      for (const part of straight) part.visible = true;
       leg.position.set(
         limbs[j].side * 0.485,
         0.36 + g.lift + 1.043 * cos(g.arc),
@@ -307,8 +305,6 @@ function body(t) {
       dy = hips - 0.36 - up,
       dz = z - fz;
     const bend = Math.acos(Math.min(1, Math.hypot(dy, dz) / 1.043));
-    thigh.visible = true;
-    for (const m of straight) m.visible = false;
     leg.position.set(limbs[j].side * 0.485, hips, z);
     leg.rotation.set(0, 0, 0);
     thigh.rotation.x = Math.atan2(dz, dy) - bend;
@@ -482,6 +478,7 @@ function act(t) {
   dropShadow.position.y = 0.025;
   dropShadow.scale.set(1.46, 0.22, 1);
   dropShadow.material.opacity = 0.32 * Math.max(0, 1 - (s.y - 0.5) / 0.94);
+  fitBoltLegs();
   renderer.render(scene, camera);
   const at = (v) => projectPoint(v.clone().applyQuaternion(root.quaternion));
   return {

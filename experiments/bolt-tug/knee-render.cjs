@@ -93,7 +93,6 @@ fs.mkdirSync(out, { recursive: true });
           const state = sample(v ? seatClock(i) : i);
           const before = limbs.map((l) => l.ankle.getWorldPosition(V()));
           if (v && pickup) joinStride((i + 128) / 24);
-          covers.forEach((c) => (c.visible = false));
           const info = v ? fitKnees(track, i) : { angles: recordKnees() };
           if (v)
             for (const [j, l] of limbs.entries())

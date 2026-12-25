@@ -119,6 +119,10 @@ const out = path.resolve(__dirname, "../../pet-assets/bolt-parts");
             top = 12.5 * 1.5;
             size = 375 * 1.5;
           }
+          if (!pickup) {
+            g.putImageData(resolveBoltCell(renderer.domElement),(i%cols)*w,Math.floor(i/cols)*w);
+            continue;
+          }
           g.drawImage(
             renderer.domElement,
             left,

@@ -39,12 +39,12 @@ const fs = require("node:fs"),
         );
       }
       return {
-        webp: canvas.toDataURL("image/webp", 0.93).split(",")[1],
+        webp: canvas.toDataURL("image/webp", 0.90).split(",")[1],
         tracks,
       };
     });
-    fs.writeFileSync("low.webp", Buffer.from(webp, "base64"));
-    fs.writeFileSync("low.json", JSON.stringify(tracks));
+    fs.writeFileSync(path.resolve(__dirname,"../../pet-assets/pet-motion-bolt-low.webp"), Buffer.from(webp, "base64"));
+    require("node:assert/strict").deepEqual(tracks,require("./low.json"));
   } finally {
     await b.close();
   }

@@ -1,0 +1,58 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>小蓝 · 膝关节连续动作</title>
+<style>
+body{margin:4vh auto;width:min(96%,980px);font:15px system-ui;color:#163654;background:#f2f5fa}
+h1{font-size:24px;margin:4px 0 16px}small{letter-spacing:2px;color:#4d6980}
+canvas{display:block;width:100%;border-radius:19px;background:white}nav,footer,header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between}nav{margin:16px 0}button{font:inherit;cursor:pointer;padding:8px 14px;border:1px solid #dfe6f0;color:inherit;border-radius:24px;background:white}
+.active,button:hover{color:white;background:#204c8d;border-color:#204c8d}input{accent-color:#235bb3;width:100%;margin:14px 0}
+output{margin-left:auto;font-variant-numeric:tabular-nums}p{color:#657c96;font-size:13px}
+</style>
+<header><div><small>BOLT　 /　运动试验</small><h1>小蓝的膝盖 · 连续动作</h1></div><button id="zoom">只看膝盖</button></header>
+<canvas width=1720 height=820></canvas>
+<input aria-label="时间轴" type=range min=0 max=432 step=1 value=0>
+<footer><button id="run">暂停</button><button id="prev">上一帧</button><button id="next">下一帧</button><button id="slow">0.5 倍</button><button id="slower">0.25 倍</button><output>准备中</output></footer>
+<nav></nav><p>空格暂停或继续，方向键逐帧查看。右侧追踪两侧膝关节的中点。播放完会从站立重新开始。</p>
+<script>
+const poses=@POSES, sources=@IMAGES, pics=sources.map(s=>{const img=new Image();img.src='data:image/webp;base64,'+s;return img});
+const c=document.querySelector('canvas'),ctx=c.getContext('2d'),range=document.querySelector('input'),out=document.querySelector('output');
+const phases=[[0,'站立'],[1,'走路'],[4.48,'蹲下'],[5.95,'坐下'],[8.15,'躺下'],[10.35,'休息'],[12.05,'坐起'],[14.45,'起身'],[17.42,'站稳']];
+let only=false,playing=true,speed=1,clock=0,last=0;
+function print(s,x,y,px,color='#21405b',weight=550){ctx.fillStyle=color;ctx.font=weight+' '+px+'px system-ui';ctx.fillText(s,x,y)}
+function rect(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function paint(i){
+ const [travel,x,y]=poses[i],time=i/24,frame=pics[i];
+ const part=phases.findLastIndex(([s])=>time>=s);
+ ctx.setTransform(c.width/860,0,0,c.width/860,0,0);
+ ctx.fillStyle='#ffffff';ctx.fillRect(0,0,860,410);
+ if(!only){
+  const grad=ctx.createLinearGradient(0,0,0,410);grad.addColorStop(0,'#f8fbff');grad.addColorStop(.87,'#e1ebf9');grad.addColorStop(1,'#f2f6fa');
+  rect(0,0,528,410,0,grad);
+  print('0'+(part+1)+'    '+phases[part][1],25,37,19);
+  print(time.toFixed(2)+' s',442,36,14,'#52708f');
+  const d=330, mx=193+travel*Math.sin(.28+Math.PI/6)*d/6;
+  ctx.drawImage(frame,mx-d/2,34+travel*.037*d/6,d,d);
+  for(let j=0;j<9;j++)rect(26+j*53,381,46,4,2,part===j?'#2864ac':'#c7d5e5');
+ }
+ const start=only?0:528,mid=(start+860)/2;
+ print('膝关节特写',start+22,36,16);
+ ctx.save();ctx.beginPath();ctx.roundRect(start+12,55,860-start-24,294,14);ctx.clip();
+ ctx.fillStyle='#edf3fa';ctx.fillRect(start+12,55,860-start-24,294);
+ const side=only?930:650;
+ ctx.drawImage(frame,mid-(1+x)*side/2,188-(1-y)*side/2,side,side);ctx.restore();
+ print('左膝  '+Math.round(poses[i][3]*180/Math.PI)+'°',start+25,387,15);
+ print('右膝  '+Math.round(poses[i][4]*180/Math.PI)+'°',start+169,387,15);
+ range.value=i;out.value='第 '+(i+1)+' 帧 / 433';[...document.querySelector('nav').children].forEach((el,j)=>el.classList.toggle('active',part===j));
+}
+function pause(on){playing=!on;run.textContent=on?'继续':'暂停'}
+function seek(i,stop=true){pause(stop);clock=Math.max(0,Math.min(i,432));paint(clock)}
+function rate(v){speed=speed===v?1:v;slow.classList.toggle('active',speed===.5);slower.classList.toggle('active',speed===.25)}
+slow.onclick=()=>rate(.5);slower.onclick=()=>rate(.25);
+zoom.onclick=()=>{only=!only;zoom.textContent=only?'恢复双视图':'只看膝盖';paint(Math.floor(clock))};
+prev.onclick=()=>seek(Math.floor(clock)-1);next.onclick=()=>seek(Math.floor(clock)+1);
+run.onclick=()=>pause(playing);range.oninput=()=>seek(+range.value);
+document.onkeydown=e=>{if(e.code==='Space'){e.preventDefault();pause(playing)}if(e.key.startsWith('Arrow')){e.preventDefault();seek(Math.floor(clock)+(e.key==='ArrowLeft'?-1:1))}};
+for(const [time,s] of phases){const btn=document.createElement('button');btn.textContent=s;btn.onclick=()=>seek(Math.ceil(time*24),false);document.querySelector('nav').append(btn)}
+function loop(t){if(playing){clock=(clock+Math.min(80,t-last)*.024*speed)%433;paint(Math.floor(clock))}last=t;requestAnimationFrame(loop)}
+window.loaded=Promise.all(pics.map(img=>img.decode())).then(()=>{paint(0);requestAnimationFrame(loop)})
+</script></html>

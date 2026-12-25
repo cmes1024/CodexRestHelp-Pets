@@ -80,6 +80,9 @@ globalThis.quotePose = function (i, low = false) {
       }
     }
   }
+  // Keep both soles and the hand projection fixed as the knee folds.
+  const flex = .095 + .29 * (low ? hold(1.05,1.91,2.02,2.84)+hold(6.28,6.96,7.09,7.95) : crouch);
+  fitBoltLegs([flex,flex]);
   renderer.render(scene, camera);
   function at(parent, v) {
     const p = parent.localToWorld(v).project(camera);

@@ -36,8 +36,9 @@ module.exports = async function build(id) {
           fs.readFileSync(path.join(dir, "original.png")).toString("base64"),
       );
     const actions = [0, 1, 2, 3, 4, 5, 6, 7, 8, "slow", "crawl"];
-    if (id === "bolt") actions.push("seated");
+    // Bolt sleep, wake and seated frames are rendered with pickup in bolt-tug/release.cjs.
     for (const a of actions) {
+      if(id==="bolt" && (a===4 || a===8)) continue;
       const data = await page.evaluate((action) => {
         const n =
             action === "seated"
@@ -54,7 +55,7 @@ module.exports = async function build(id) {
           renderPet(action, i, n, ctx);
           g.drawImage(c, (i % 8) * 240, Math.floor(i / 8) * 240);
         }
-        return sheet.toDataURL("image/webp", 0.95).split(",")[1];
+        return sheet.toDataURL("image/webp", window.fitBoltLegs ? 0.90 : 0.95).split(",")[1];
       }, a);
       fs.writeFileSync(
         path.join(ext, "pet-motion-" + id + "-" + a + ".webp"),
