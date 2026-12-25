@@ -1,0 +1,102 @@
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小蓝 · 一张有分量的照片</title>
+<style>
+body{margin:5vh auto;width:min(94%,900px);background:#eef1f4;color:#142d42;font:15px system-ui}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+small{color:#47728b;letter-spacing:2px}h1{font-size:25px;margin:6px 0 12px}
+button{cursor:pointer;border:none;border-radius:22px;padding:9px 15px;color:#29455a;background:white;font:inherit}
+.active{background:#193b52;color:white}canvas{display:block;width:100%;border-radius:18px;margin:12px 0}
+input{accent-color:#177e80;flex:1;min-width:75px}output{font-variant-numeric:tabular-nums}
+</style>
+<header><div><small>BOLT　 /　动作试演</small><h1>一张有分量的照片</h1></div><nav id="chap"><button>轻拿标签</button><button>双手揭图</button><button>拉不动</button></nav></header>
+<canvas width="1440" height="840"></canvas>
+<footer><button id="play">暂停</button><button id="again">重播本段</button><input type=range min=0 max=1000 value=0><output></output><button id="speed">0.5 倍慢放</button></footer>
+<script>
+const track=@TRACK,atlas=new Image(),canvas=document.querySelector('canvas'),g=canvas.getContext('2d'),slider=document.querySelector('input'),out=document.querySelector('output')
+const mix=(a,b,t)=>a+(b-a)*t, ease=t=>.5-.5*Math.cos(Math.PI*Math.max(0,Math.min(1,t)))
+function box(c,x,y,w,h,r,color){c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+function label(s,x,y,n,color,b=500){g.fillStyle=color;g.font=b+' '+n+'px system-ui';g.fillText(s,x,y)}
+const art=document.createElement('canvas');art.width=1080;art.height=660
+const a=art.getContext('2d');a.scale(3,3)
+function gradient(y,h,...colors){let l=a.createLinearGradient(0,y,0,y+h);colors.forEach((c,i)=>l.addColorStop(i/(colors.length-1),c));return l}
+a.fillStyle=gradient(0,147,'#477aa0','#ffb890','#ffe3ae');a.fillRect(0,0,360,220)
+a.fillStyle='#fff0b5';a.beginPath();a.arc(226,92,33,0,7);a.fill()
+let seed=83;function rnd(){seed=seed*16807%2147483647;return seed/2147483647}
+for(let i=0;i<3;i++){
+ a.fillStyle=['#a18389','#555d78','#203e56'][i];a.beginPath();a.moveTo(0,157)
+ for(let x=0;x<=360;x++)a.lineTo(x,117+12*i-(Math.abs(210-x)/205)*(49+19*Math.sin(x*.048+i*3)+8*Math.cos(x*.12+i)+rnd()*4)+4*Math.sin(.04*x))
+ a.lineTo(360,157);a.fill()
+}
+a.fillStyle=gradient(151,69,'#ffcc99','#638093','#20425c');a.fillRect(0,151,360,69)
+for(let i=0;i<770;i++){let y=rnd()*69;a.fillStyle=i%3?'#f8fbfa35':'#152f4933';a.fillRect(rnd()*360,151+y,rnd()*22,.7);if(i<160){a.fillStyle='#ffdf9955';a.fillRect(226+(rnd()-.5)*(y+13),151+y,rnd()*12,1)}}
+for(let i=0;i<78;i++){let x=rnd()*360,h=(x<90?90-x:x-293)*(.45+rnd()*.78);if(h<=0)continue
+ for(let k=0;k<7;k++){a.fillStyle='#102f41';a.beginPath();a.moveTo(x,220-h+k*h*.12);a.lineTo(x-h*.14,220-h+k*h*.12+h*.4);a.lineTo(x+h*.14,220-h+k*h*.12+h*.4);a.fill()}}
+for(let i=0;i<3;i++){let x=158+i*12,y=57+Math.sin(i*4)*8;a.strokeStyle='#283e54';a.beginPath();a.moveTo(x-5,y);a.quadraticCurveTo(x-2,y,x,y+3);a.quadraticCurveTo(x+2,y,x+5,y-1);a.stroke()}
+const X=393,Y=301,S=.84
+// Each horizontal strip starts adhering at the left. The peel front travels diagonally from the grip.
+function sheet(x,y,p,free,rot){
+ g.save();g.translate(x,y);g.rotate(rot)
+ let w=mix(360,112,free),h=w*220/360
+ let lift=p*(1-free)
+ g.fillStyle='rgba(12,33,59,'+(.17*p)+')';g.filter='blur(6px)';g.fillRect(-w+6*p,-h+10*p,w,h);g.filter='none'
+ for(let j=0;j<220;j++){
+  let v=j/220,q=Math.max(0,Math.min(1,p*1.38-(1-v)*.38))
+  let d=q*(.4+.6*v),left=mix(33-x,-w,free)+14*lift*d
+  let right=(1-d)*(X-x)*(1-free),top=mix(81-y,-h,free)
+  let yy=top*(1-v)-lift*13*Math.sin(v*3.14)+(1-d)*(Y-y)*v*(1-free)
+  g.drawImage(art,0,j*3,1080,3,left,yy,right-left,h/220+1.2)
+  if(q>0&&lift>0){
+   let fold=mix(right,left,q),l=g.createLinearGradient(fold-23,0,fold+52,0)
+   ;['#09223a00','#07193080','#fffbecaa','#ffffff10','#06203500'].forEach((c,i)=>l.addColorStop([0,.29,.51,.8,1][i],c))
+   g.globalAlpha=Math.min(1,lift*4);g.fillStyle=l;g.fillRect(left,yy,right-left,1.6);g.globalAlpha=1
+  }
+ }
+ if(lift>0){
+  const r=lift*56
+  const back=g.createLinearGradient(-r*.55,-r*.55,0,0)
+  back.addColorStop(0,'#738da2');back.addColorStop(.38,'#f9fcff');back.addColorStop(1,'#adc6d7')
+  g.beginPath();g.moveTo(-r,0);g.quadraticCurveTo(-r*.22,-r*.24,0,-r);g.quadraticCurveTo(2,-r*.24,0,0);g.closePath();g.fillStyle=back;g.fill()
+ }
+ g.restore()
+}
+const durations=[3.4,6.9,6.4]
+let scene=0,t=0,paused=false,rate=1,last=0
+function draw(k,u){
+ let phase=(b,e)=>ease((u-b)/(e-b)),fail=k===2,light=k===0
+ let f=light?49+12*phase(0,.67)+14*phase(.67,1.12)-14*phase(1.87,2.36)-12*phase(2.36,3.2):
+ u<.8?45+16*u/.8:u<2.3?61+24*(u-.8)/1.5:u<3.7?85+19*(u-2.3)/1.4:104+Math.min(32,(u-3.7)*20)
+ let i=Math.round(f),[body,hx,hy]=track[i],x=X+(hx-track[61][1])*S,y=Y+(hy-track[61][2])*S
+ x=mix(X,x,phase(.7,.92));y=mix(Y,y,phase(.7,.92))
+ let pull=fail?.15*phase(.9,1.6)-.14*phase(1.6,2.3)+.38*phase(2.3,3.7):.23*phase(.9,1.6)-.14*phase(1.6,2.3)+.82*phase(2.3,3.8)+.09*phase(3.8,4.03)
+ let snap=phase(3.81,4.04),free=phase(3.74,4.57)
+ g.setTransform(2,0,0,2,0,0);g.fillStyle='#fffefa';g.fillRect(0,0,720,420)
+ label('山野来信',33,38,18,'#18374a',700);label('第 07 期     /     湖畔日落',132,38,12,'#77858d')
+ label(['01    轻拿','02    揭起','03    回弹'][k],605,38,14,'#167370',600)
+ box(g,33,56,654,1,0,'#e6e9ea');box(g,33,81,360,220,1,'#e9edef')
+ label('暮色落在湖面上',33,342,21,'#19384a',650)
+ label('旅行手记     ·     12 月 25 日',33,370,13,'#768894')
+ g.globalAlpha=light?1:fail?.15+.85*snap:.15+.85*phase(4.66,5.5);g.drawImage(art,33,81,360,220);g.globalAlpha=1
+ let size=375*S;g.drawImage(atlas,i%16*192,Math.floor(i/16)*192,192,192,X+(body-track[61][1])*S-size/2,Y+(200-track[61][2])*S-size/2,size,size)
+ if(light){
+ let l=phase(.64,1.13)-phase(1.83,2.36)
+ g.save();g.translate(X+l*(x-X),Y+l*(y-Y)-13*l);g.rotate(.4*l+.09*Math.sin(u*11)*l);box(g,-53,-14,58,28,14,'#ffcf65');label('收藏',-40,5,14,'#513914',650);g.restore()
+ }else if(fail){
+ if(snap<1)sheet(mix(x,X,snap),mix(y,Y,snap),pull*(1-snap),0,0)
+ if(u>3.86&&u<4.33){g.globalAlpha=1-phase(3.89,4.33);for(let j=-1;j<2;j++){g.save();g.translate(401,298);g.rotate(j*.72);box(g,8+snap*10,-1,13,3,2,'#da9041');g.restore()}g.globalAlpha=1}
+ }else sheet(x,y,pull,free,free*(-.14+.24*Math.sin((u-4)*5)*Math.exp(-Math.max(0,u-4)*1.2)))
+ if(!light&&u<3.94){
+  g.save();g.globalAlpha=1-phase(3.72,3.94)
+  g.drawImage(atlas,i%16*192,Math.floor(i/16)*192,192,116,X+(body-track[61][1])*S-size/2,Y+(200-track[61][2])*S-size/2,size,size*116/192)
+  g.restore()
+ }
+}
+function show(){draw(scene,t);slider.value=t/durations[scene]*1000;out.value=t.toFixed(1)+' / '+durations[scene]+' s';[...chap.children].forEach((b,i)=>b.classList.toggle('active',i===scene))}
+function start(i){scene=i;t=0;paused=false;play.textContent='暂停';show()}
+;[...chap.children].forEach((b,i)=>b.onclick=()=>start(i))
+again.onclick=()=>start(scene)
+play.onclick=()=>{paused=!paused;play.textContent=paused?'继续':'暂停'}
+speed.onclick=()=>{rate=rate===1?.5:1;speed.textContent=rate===1?'0.5 倍慢放':'恢复原速'}
+slider.oninput=()=>{paused=true;play.textContent='继续';t=slider.value*durations[scene]/1000;show()}
+function tick(now){if(!paused){t+=Math.min(.06,(now-last)/1000)*rate;if(t>=durations[scene])start((scene+1)%3);show()}last=now;requestAnimationFrame(tick)}
+atlas.onload=()=>requestAnimationFrame(tick);atlas.src='data:image/webp;base64,@ATLAS'
+</script>

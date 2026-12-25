@@ -96,6 +96,112 @@ const asset = (name) =>
           };
           return shadow.querySelector("[data-toy]")?.dataset.reach;
         };
+        window.playback = async (html, interrupt) => {
+          player.cancel();
+          const stage = document.getElementById("stage");
+          stage.innerHTML = html;
+          if (stage.firstChild instanceof HTMLImageElement)
+            await stage.firstChild.decode();
+          await player.start();
+          const layer = shadow.querySelector("[data-toy]");
+          if (!layer) throw Error("没有目标 " + html);
+          const play = layer.dataset.play;
+          for (let frame = 0; frame <= 360; frame++) {
+            now += 1000 / 24;
+            queue.splice(0).forEach((fn) => fn(now));
+            if (frame === interrupt) {
+              window.dispatchEvent(new Event("wheel"));
+              break;
+            }
+            if (frame < (play === "snap" ? 150 : 310) && !player.active)
+              throw Error("动作提前中断 " + play + " " + frame);
+          }
+          if (
+            player.active ||
+            CSS.highlights.size ||
+            stage.getAnimations({ subtree: true }).length ||
+            shadow.querySelector("[data-toy]") ||
+            canvas.style.opacity
+          )
+            throw Error("未归位 " + play);
+          return play;
+        };
+        window.testPickup = async (src) => {
+          const image = new Image();
+          image.src = src;
+          await image.decode();
+          const slot = "pet-motion-bolt-pickup.webp";
+          window.petAssets.bitmap = async () => createImageBitmap(image);
+          player.configure({
+            pet: { id: "bolt", assetRevision: "223", refs: { [slot]: true } },
+            interactive: true,
+          });
+          const saved = Math.random;
+          try {
+            Math.random = () => 0.1;
+            const html =
+              '<span style="position:fixed;left:324px;top:327px">7</span>';
+            for (const cut of [78, 160, 230, undefined])
+              if ((await window.playback(html, cut)) !== "pickup")
+                throw Error("未触发捡回");
+            for (const left of [130, 410]) {
+              const photo =
+                '<img style="position:fixed;left:' +
+                left +
+                'px;top:182px;width:220px;height:160px" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==">';
+              for (const [random, expected] of [
+                [0.9, "peel"],
+                [0.02, "snap"],
+              ]) {
+                Math.random = () => random;
+                for (const cut of [89, 108, undefined]) {
+                  const actual = await window.playback(photo, cut);
+                  if (actual !== expected)
+                    throw Error(
+                      left + " expected " + expected + " got " + actual,
+                    );
+                }
+              }
+            }
+          } finally {
+            Math.random = saved;
+          }
+        };
+        window.nearby = async (html) => {
+          player.cancel();
+          const hit = document.createElement("div");
+          hit.style.cssText = "position:absolute;inset:0;pointer-events:auto";
+          shadow.append(hit);
+          const stage = document.getElementById("stage");
+          stage.innerHTML =
+            html +
+            '<button style="position:fixed;left:450px;top:404px"><svg width="14" height="14"><path d="M1 1L9 7L1 13"/></svg></button>';
+          await Promise.all(
+            [...stage.querySelectorAll("img")].map((img) => img.decode()),
+          );
+          await player.start();
+          const advance = (ms) => {
+            now += ms;
+            queue.splice(0).forEach((fn) => fn(now));
+          };
+          advance(4000);
+          const layer = shadow.querySelector("[data-toy]");
+          const kind = layer?.dataset.toy;
+          const picked = [...CSS.highlights.values()].map((h) =>
+            [...h][0].toString(),
+          );
+          const untouched = stage.getAnimations({ subtree: true }).length === 0;
+          if (kind === "image") {
+            stage.querySelector("img").removeAttribute("src");
+            advance(100);
+            if (player.active) throw Error("图片失效未退出");
+          }
+          player.cancel();
+          hit.remove();
+          if (CSS.highlights.size || shadow.querySelector("[data-toy]"))
+            throw Error("未清理");
+          return { kind, picked, untouched };
+        };
         window.sample = async (html, stop) => {
           const stage = document.getElementById("stage");
           stage.innerHTML = html;
@@ -120,7 +226,7 @@ const asset = (name) =>
           tick(5800);
           tick(600);
           const stillPlaying = player.active && canvas.style.opacity === "0";
-          tick(1000);
+          tick(2800);
           const finished = !player.active && canvas.style.opacity === "";
           tick(3000);
           return {
@@ -243,7 +349,72 @@ const asset = (name) =>
           });
       }
     }
-    console.log("63 target checks and idle retry passed");
+    for (const [play, html] of [
+      ["star", "★"],
+      ["heart", "♥"],
+      ["wonder", "?"],
+      ["bounce", "0"],
+      ["flip", "月"],
+      ["coin", "7"],
+      ["boomerang", "→"],
+      ["pin", '<span style="background:gold">NEW</span>'],
+      ["top", '<svg width="26" height="26"><path d="M1 0H25L12 25Z"/></svg>'],
+      ["glasses", "“"],
+      [
+        "photo",
+        '<img width=38 height=38 src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==">',
+      ],
+      [
+        "star",
+        '<button><svg class="lucide-star" width="18" height="18"><path d="M1 1L15 11L2 17"/></svg></button>',
+      ],
+    ]) {
+      const sample = html.startsWith("<") ? html : "<span>" + html + "</span>";
+      assert.equal(
+        await p.evaluate((html) => window.playback(html), sample),
+        play,
+      );
+    }
+    for (const f of [47, 56, 61, 129, 281])
+      await p.evaluate((f) => window.playback("<span>星</span>", f), f);
+    const date =
+      '<time style="position:fixed;left:356px;top:310px;font:14px sans-serif">12月11日</time>';
+    const photo =
+      '<img style="position:fixed;left:270px;top:245px;width:220px;height:150px" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==">';
+    const check = (html) => p.evaluate((html) => window.nearby(html), html);
+    const results = []; // Exercise sequentially with the previous pick retained.
+    for (const html of [
+      date,
+      '<div style="cursor:pointer">' + date + "</div>",
+      '<a href="#">' + photo + "</a>",
+      "<section data-private>" + date + "</section>",
+      '<div role="gridcell">' + date.replace("12月11日", "周五") + "</div>",
+      '<a href="#">' +
+        photo.replace("220px;height:150px", "56px;height:56px") +
+        "</a>",
+      "<div data-private>" + photo + "</div>",
+      photo.replace(
+        "270px;top:245px;width:220px;height:150px",
+        "0;top:0;width:600px;height:460px",
+      ) +
+        '<div style="cursor:pointer">' +
+        date +
+        "</div>",
+    ])
+      results.push(await check(html));
+    console.log(results);
+    assert.deepEqual(
+      results.map((r) => r.kind),
+      ["char", "symbol", "image", "icon", "symbol", "image", "icon", "symbol"],
+    );
+    assert.equal(results[0].picked.length, 1);
+    assert.ok(results.slice(1).every((r) => r.untouched && !r.picked.length));
+    await p.evaluate(
+      (src) => window.testPickup(src),
+      "data:image/webp;base64," +
+        fs.readFileSync(asset("bolt-parts/joint-pickup.webp"), "base64"),
+    );
+    console.log("Exploration playback, idle retry and nearby checks passed");
   } finally {
     await browser.close();
   }

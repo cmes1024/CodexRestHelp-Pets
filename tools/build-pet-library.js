@@ -11,8 +11,8 @@ import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { deflateSync, crc32 } from "node:zlib";
 
-const out = process.argv[2] || "dist/CodexPets-v2.22";
-const index = { schema: 1, libraryId: "codexrest", revision: 21, entries: [] };
+const out = process.argv[2] || "dist/CodexPets-v2.23";
+const index = { schema: 1, libraryId: "codexrest", revision: 22, entries: [] };
 const portraits = JSON.parse(readFileSync("pet-assets/portrait-sources.json","utf8"));
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 function save(path, data) {
@@ -20,7 +20,7 @@ function save(path, data) {
   writeFileSync(join(out, path), data);
 }
 function pack(kind, key, name, group, build) {
-  const version = key === "codexrest/bolt" ? "2.22.0" :
+  const version = key === "codexrest/bolt" ? "2.23.0" :
     Object.hasOwn(portraits,key.split("/")[1]) ? "2.0.1" : "2.0.0";
   const root =
     (kind === "pet" ? "pets/" : "shared/") +
@@ -111,6 +111,8 @@ for (const { id, name, group } of companions) {
       readFileSync("pet-assets/" + id + ".png"),
     );
     if (id === "bolt") {
+      asset("clip-pickup","motion/pickup.webp",readFileSync("pet-assets/bolt-parts/joint-pickup.webp"));
+      p.clips.pickup={asset:"clip-pickup",player:"pickup-v1"};
       addActivities(p, asset, (name) => readFileSync("pet-assets/" + name));
       p.dialogue = JSON.parse(readFileSync("pet-assets/bolt-dialogue.json", "utf8"));
     }
@@ -121,7 +123,7 @@ for (const { id, name, group } of companions) {
       asset(
         key,
         "motion/" + slot + ".webp",
-        readFileSync("pet-assets/pet-motion-" + id + "-" + suffix + ".webp"),
+        readFileSync(id==="bolt" && ["sleep","wake","seated"].includes(slot) ? "pet-assets/bolt-parts/joint-"+slot+".webp" : "pet-assets/pet-motion-" + id + "-" + suffix + ".webp"),
       );
       const clip = (p.clips[slot] = { asset: key });
       if (i >= 0) clip.layout = "base:" + slot;

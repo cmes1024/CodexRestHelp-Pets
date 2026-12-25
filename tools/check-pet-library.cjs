@@ -68,7 +68,7 @@ const names = ["小蓝", "星环", "芽芽", "钟羽", "幼龙", "发条"];
     // This profile blocks DNS. Serve only the exact gallery icons from the
     // built library, leaving stale hashes and other requests visible as errors.
     const path = require("node:path");
-    const library = path.resolve("dist/CodexPets-v2.22");
+    const library = path.resolve("dist/CodexPets-v2.23");
     const {petSource} = await import("../../CodexRestHelp/extension/pet-online.js");
     for (const entry of require(path.join(library,"library.json")).entries) {
       if (entry.kind !== "pet") continue;
@@ -158,7 +158,7 @@ const names = ["小蓝", "星环", "芽芽", "钟羽", "幼龙", "发条"];
     await page.bringToFront();
     await page
       .locator("#folder")
-      .setInputFiles(process.cwd() + "/dist/CodexPets-v2.22");
+      .setInputFiles(process.cwd() + "/dist/CodexPets-v2.23");
     await page.waitForSelector("#install:visible");
     console.log(await page.locator("#status").innerText());
     await page.locator("#install").click();
@@ -170,7 +170,7 @@ const names = ["小蓝", "星环", "芽芽", "钟羽", "幼龙", "发条"];
       .filter({ hasText: "小蓝" })
       .getByText("重载素材")
       .click();
-    await (await chooseFolder).setFiles(process.cwd() + "/dist/CodexPets-v2.22");
+    await (await chooseFolder).setFiles(process.cwd() + "/dist/CodexPets-v2.23");
     await page.waitForSelector("#install:visible");
     assert.equal(await page.locator("#preview input").count(), 1);
     await page.locator("#install").click();
@@ -713,7 +713,7 @@ const names = ["小蓝", "星环", "芽芽", "钟羽", "幼龙", "发条"];
     await page.bringToFront();
     await page
       .locator("#folder")
-      .setInputFiles(process.cwd() + "/dist/CodexPets-v2.22");
+      .setInputFiles(process.cwd() + "/dist/CodexPets-v2.23");
     await page.waitForSelector("#install:visible");
     await page
       .locator("#preview input")

@@ -1,0 +1,5 @@
+const fs=require('fs'),path=require('path')
+const dir=path.resolve(__dirname,'../../dist/CodexPets-v2.23/pets/bolt/2.23.0')
+const m=require(dir+'/pet.json')
+const data=fs.readFileSync(dir+'/'+m.assets[m.clips.pickup.asset].path,'base64')
+fs.writeFileSync(process.argv[2],fs.readFileSync(__dirname+'/weight.html','utf8').replace('@TRACK',JSON.stringify(require('./positions.json'))).replace('@ATLAS',data))
