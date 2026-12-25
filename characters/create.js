@@ -15,15 +15,22 @@ const gaitFrames = [0, 6, 12, 18, 24, 28, 31, 32, 39];
 const reviewGait = id => ["sprout", "owl", "draco", "tick"].includes(id);
 
 // Keep the single-character brief in sync with the comparison tables.
-function repertoire(name) {
+function repertoire(id, name) {
   const sections = ["五只伙伴自己会做什么", "同一件事，五种演法"];
   const rows = sections.map((heading, n) => {
     const lines = guide.split("## " + heading + "\n")[1]?.split("\n## ")[0]
       .split("\n").filter(line => line.startsWith("|")).map(line => line.split("|").map(x => x.trim()));
     const col = lines?.[0]?.indexOf(name);
-    if (!col || col < 2 || lines.length !== (n ? 16 : 8) || lines.some(line => !line[col]))
+    if (!col || col < 2 || (n ? lines.length !== 16 : lines.length < 8) || lines.some(line => !line[col]))
       throw Error("角色编排表不完整 " + name);
-    return lines.map((line,i) => "| " + line[1] + " | " + (i ? line[col] : name) + " |").join("\n");
+    if (!n) {
+      const extra = [...read("characters/" + id + "/role.md").matchAll(/^### ([G-Z]) ｜ (.+?) ｜/gm)];
+      const listed = lines.slice(8).filter(line => line[col] !== "—");
+      if (listed.length !== extra.length || extra.some(([,code,title], i) =>
+        listed[i][1] !== code || listed[i][col] !== title || code.charCodeAt(0) !== 71 + i))
+        throw Error("角色稿与活动目录不一致 " + name);
+    }
+    return lines.filter(line => line[col] !== "—").map((line,i) => "| " + line[1] + " | " + (i ? line[col] : name) + " |").join("\n");
   });
   const policy = guide.split("## 自主行为如何串起来\n")[1]?.split("\n## ")[0];
   if (!policy) throw Error("缺少自主行为约定");
@@ -91,7 +98,7 @@ function createFolder(c) {
         for (const index of gaitFrames) extract(index, "move-" + index);
     }
     if (id !== "bolt") {
-      put("repertoire.md", repertoire(name));
+      put("repertoire.md", repertoire(id, name));
       const start = guide.indexOf("## 交给绘制方");
       if (start < 0) throw Error("缺少制作约定");
       put("production.md", guide.slice(start).replace("离线图文稿已将三者合并。",""));
