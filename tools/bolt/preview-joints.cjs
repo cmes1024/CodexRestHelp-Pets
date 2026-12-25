@@ -1,6 +1,6 @@
 // Render the packaged atlases in their manifest order. No network or storage.
 const fs = require("node:fs");
-const root = "CodexPets-v2.24/pets/bolt/2.24.0/";
+const root = "CodexPets-v2.24/pets/bolt/2.24.1/";
 const m = JSON.parse(fs.readFileSync("dist/" + root + "pet.json"));
 const names =
   "阅读 躺卧 翻滚 观察 工作 游戏 走神 锻炼 思考 打瞌睡 踢球 游泳 跳舞 抛接 维修 充电 吃饭 喝水".split(

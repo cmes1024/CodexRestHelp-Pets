@@ -2,7 +2,7 @@
 const { chromium } = require("playwright"),
   fs = require("node:fs"),
   path = require("node:path");
-const dir = path.resolve("dist/CodexPets-v2.24/pets/bolt/2.24.0");
+const dir = path.resolve("dist/CodexPets-v2.24/pets/bolt/2.24.1");
 const pack = require(path.join(dir, "pet.json"));
 (async () => {
   const b = await chromium.launch({ channel: "chrome" });

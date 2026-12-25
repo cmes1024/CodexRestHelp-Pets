@@ -58,7 +58,7 @@ const os = require("node:os");
     await target.close();
     await popup.close();
     await bolt.locator("button").click();
-    await page.waitForFunction(()=>!document.body.inert,null,{timeout:150000});
+    await bolt.getByText("已是最新",{exact:false}).waitFor({timeout:150000});
     const online = await snapshot();
     console.log("fresh install",online,urls.length,"HTTP responses");
     assert.equal(online.length,1);
@@ -78,9 +78,7 @@ const os = require("node:os");
       await page.evaluate(prefs=>chrome.storage.local.set(prefs),saved);
       for (const item of catalog.packages.slice(1)) {
         await offer(item.id).locator("button").click();
-        await page.waitForFunction(()=>!document.body.inert,null,{timeout:150000});
-        const msg = await page.locator("#status").innerText();
-        assert.match(msg,/已安装/,msg);
+        await offer(item.id).getByText("已是最新",{exact:false}).waitFor({timeout:150000});
         console.log("installed",item.id,item.version);
       }
       const complete = await snapshot();

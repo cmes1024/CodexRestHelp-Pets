@@ -17,6 +17,7 @@ const asset = (name) =>
       '<div id="stage" style="position:fixed;left:220px;top:190px;font:26px monospace;color:green"></div><div id="host" style="position:fixed;left:320px;top:260px;width:120px;height:120px;pointer-events:none"></div>',
     );
     await p.addScriptTag({ path: asset("pet-explore.js") });
+    await p.addScriptTag({ path: asset("pet-input.js") });
     await p.evaluate(
       ([src, low]) => {
         window.chrome.runtime = { id: "test" };
@@ -50,6 +51,103 @@ const asset = (name) =>
           playing() {},
         });
         player.configure({ pet: { id: "bolt" }, interactive: true });
+        window.tryDrop = async () => {
+          const stage = document.getElementById("stage");
+          player.cancel();
+          const search = document.createElement("input");
+          search.type = "search";
+          document.body.append(search);
+          search.focus();
+          now += 15000;
+          if (!player.available()) throw Error("空搜索框阻止自主探索");
+          search.value = "abc";
+          if (player.available()) throw Error("输入中仍探索");
+          search.value = "";
+          const wrapper = document.createElement("div");
+          wrapper.className = "site-search-home";
+          wrapper.innerHTML = "<textarea></textarea>";
+          document.body.append(wrapper);
+          wrapper.firstChild.focus();
+          now += 15000;
+          if (!player.available()) throw Error("搜索容器中的空文本框阻止探索");
+          wrapper.remove();
+          search.focus();
+          const output = [];
+          for (const style of [
+            "float:left",
+            "position:fixed;left:359px;top:302px",
+            "position:sticky;top:0",
+          ]) {
+            stage.style.cssText =
+              "position:fixed;left:359px;top:302px;font:24px monospace";
+            stage.innerHTML =
+              '<span style="' +
+              style +
+              '">月</span><span style="position:fixed;left:475px;top:315px">7</span>';
+            if (style.includes("sticky")) {
+              stage.style.cssText += ";overflow:auto;height:100px;width:120px";
+              stage.firstChild.style.display = "block";
+              stage.insertAdjacentHTML(
+                "beforeend",
+                '<div style="height:450px"></div>',
+              );
+              stage.scrollTop = 150;
+              await new Promise((resolve) => setTimeout(resolve, 80));
+              if (
+                stage.scrollTop !== 150 ||
+                stage.firstChild.getBoundingClientRect().top !== 302
+              )
+                throw Error("吸顶测试未实际滚动");
+            }
+            if (!player.drop()) throw Error("未发现" + style);
+            await new Promise((resolve) => setTimeout(resolve, 600));
+            now += 4000;
+            queue.splice(0).forEach((fn) => fn(now));
+            output.push(
+              [...CSS.highlights.values()]
+                .map((h) => [...h][0].toString())
+                .join(""),
+            );
+            player.cancel();
+          }
+          if (!player.drop()) throw Error("未安排探索");
+          window.dispatchEvent(new Event("scroll"));
+          if (player.waitingForDrop) throw Error("滚动后未取消");
+          search.id = "test-search";
+          window.canRoam = () => {
+            now += 15000;
+            return player.available();
+          };
+          stage.style.cssText =
+            "position:fixed;left:220px;top:190px;font:26px monospace;color:green";
+          stage.replaceChildren();
+          return output;
+        };
+        window.prepareDrag = () => {
+          const stage = document.getElementById("stage");
+          stage.innerHTML =
+            '<span style="position:fixed;left:235px;top:207px">星</span><span style="position:fixed;left:328px;top:210px">7</span>';
+          canvas.width = canvas.height = 120;
+          canvas.getContext("2d").fillRect(0, 0, 120, 120);
+          const drag = createDracoInput({
+            host,
+            shadow,
+            canvas,
+            act() {},
+            remember() {},
+            dropped: player.drop,
+          });
+          drag.configure(true, false, false, null);
+          drag.mask();
+          window.played = () => player.active;
+          window.inspectDrag = () => {
+            now += 4000;
+            queue.splice(0).forEach((fn) => fn(now));
+            return [...CSS.highlights.values()]
+              .map((h) => [...h][0].toString())
+              .join("");
+          };
+        };
         window.idleRetry = async () => {
           const stage = document.getElementById("stage");
           stage.innerHTML = "<input><span>果</span>";
@@ -100,8 +198,9 @@ const asset = (name) =>
           player.cancel();
           const stage = document.getElementById("stage");
           stage.innerHTML = html;
-          if (stage.firstChild instanceof HTMLImageElement)
-            await stage.firstChild.decode();
+          await Promise.all(
+            [...stage.querySelectorAll("img")].map((img) => img.decode()),
+          );
           await player.start();
           const layer = shadow.querySelector("[data-toy]");
           if (!layer) throw Error("没有目标 " + html);
@@ -154,6 +253,17 @@ const asset = (name) =>
                 [0.02, "snap"],
               ]) {
                 Math.random = () => random;
+                const card =
+                  '<a href="#" style="position:fixed;left:' +
+                  left +
+                  'px;top:182px;width:220px;height:160px">' +
+                  photo.replace(
+                    "position:fixed",
+                    "pointer-events:none;position:fixed",
+                  ) +
+                  "</a>";
+                if ((await window.playback(card)) !== expected)
+                  throw Error("链接大图未触发 " + expected);
                 for (const cut of [89, 108, undefined]) {
                   const actual = await window.playback(photo, cut);
                   if (actual !== expected)
@@ -205,8 +315,9 @@ const asset = (name) =>
         window.sample = async (html, stop) => {
           const stage = document.getElementById("stage");
           stage.innerHTML = html;
-          if (stage.firstChild instanceof HTMLImageElement)
-            await stage.firstChild.decode();
+          await Promise.all(
+            [...stage.querySelectorAll("img")].map((img) => img.decode()),
+          );
           const original = stage.innerHTML;
           const tick = (ms) => {
             now += ms;
@@ -249,6 +360,17 @@ const asset = (name) =>
           fs.readFileSync(asset("pet-motion-bolt-" + id + ".webp"), "base64"),
       ),
     );
+    assert.deepEqual(await p.evaluate(() => window.tryDrop()), [
+      "月",
+      "月",
+      "月",
+    ]);
+    await p.click("#test-search");
+    assert.equal(await p.evaluate(() => window.canRoam()), false);
+    await p.keyboard.type("a");
+    await p.keyboard.press("Backspace");
+    assert.equal(await p.evaluate(() => window.canRoam()), false);
+    await p.evaluate(() => document.querySelector("#test-search").remove());
     for (const [kind, html] of [
       ["quote", '<span>"</span>'],
       ["char", "<span>果</span>"],
@@ -382,6 +504,26 @@ const asset = (name) =>
     const photo =
       '<img style="position:fixed;left:270px;top:245px;width:220px;height:150px" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==">';
     const check = (html) => p.evaluate((html) => window.nearby(html), html);
+    // The distant arrow wins only when the nearby object is actually hidden.
+    const card =
+      '<a href="#" style="position:fixed;left:270px;top:245px;width:220px;height:150px">';
+    const delegated = photo.replace(
+      "position:fixed",
+      "pointer-events:none;position:fixed",
+    );
+    for (const [expected, html] of [
+      ["icon", '<div style="opacity:0">' + photo + "</div>"],
+      ["icon", '<div style="opacity:0">' + date + "</div>"],
+      ["image", card + delegated + "</a>"],
+      [
+        "icon",
+        card +
+          delegated +
+          '<span style="position:absolute;inset:0;background:black"></span></a>',
+      ],
+      ["icon", card + "<picture data-private>" + delegated + "</picture></a>"],
+    ])
+      assert.equal((await check(html)).kind, expected, html);
     const results = []; // Exercise sequentially with the previous pick retained.
     for (const html of [
       date,
@@ -414,6 +556,17 @@ const asset = (name) =>
       "data:image/webp;base64," +
         fs.readFileSync(asset("bolt-parts/joint-pickup.webp"), "base64"),
     );
+    await p.evaluate(() => window.prepareDrag());
+    await p.mouse.move(380, 320);
+    await p.mouse.down();
+    await p.waitForTimeout(400);
+    await p.mouse.move(245, 220, { steps: 5 });
+    await p.mouse.up();
+    await p.waitForFunction(() => window.played(), null, {
+      polling: 50,
+      timeout: 2500,
+    });
+    assert.equal(await p.evaluate(() => window.inspectDrag()), "星");
     console.log("Exploration playback, idle retry and nearby checks passed");
   } finally {
     await browser.close();

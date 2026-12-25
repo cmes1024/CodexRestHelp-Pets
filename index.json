@@ -5,12 +5,12 @@
     {
       "id": "codexrest/bolt",
       "name": "小蓝",
-      "version": "2.24.0",
-      "minPluginVersion": "1.45.0",
-      "url": "4b917ccff465fe5f252a88b140f4e63d8f198891eea96352d3b5969595a547e3.json",
-      "sha256": "4b917ccff465fe5f252a88b140f4e63d8f198891eea96352d3b5969595a547e3",
+      "version": "2.24.1",
+      "minPluginVersion": "1.45.9",
+      "url": "fa4807d09834ab66f50348aed76dac7af80206966ea059e0de12acf5028be3f8.json",
+      "sha256": "fa4807d09834ab66f50348aed76dac7af80206966ea059e0de12acf5028be3f8",
       "size": 72364,
-      "assetBytes": 26482296
+      "assetBytes": 26437656
     }
   ]
 }

@@ -343,7 +343,6 @@
   }
   // All four gestures meet standing idle frame zero at both ends.
   function standing(kind, t) {
-    for (const led of lamps) led.visible = false;
     const arc = (a, b, c, d) => pulse(t, a, b, c, d);
     let blink = 0;
     if (kind === "scratch") {
@@ -704,7 +703,6 @@
       const dt = Math.max(0,t-at);
       return sin(frequency*dt)*Math.exp(-8*dt)*(1-beat(.87,1));
     };
-    for (const lamp of lamps) lamp.visible = false;
     if (kind === "slip") {
       service("repair",0);
       // Carry the tool outside the boot first. The hand lags the fall, catches
@@ -785,6 +783,8 @@
   }
   const playtime = createPlaytime({ ease, pulse });
   globalThis.renderLeisure = (activity, kind, t) => {
+    // Only gaze() may enable the open-eye lights for this frame.
+    for (const lamp of lamps) lamp.visible = false;
     hands.forEach((hand,i) => hand.position.copy(restingHands[i]));
     pad.visible=grip.visible=false;
     driver.visible=pack.visible=plug.visible=false;
@@ -803,6 +803,9 @@
     else if (activity === "read") reading(kind, t);
     else if (activity === "rest") lounging(kind, t);
     fitBoltLegs();
+    if (eyes.some(({ eye }, i) => eye.visible && lamps[i].visible)) {
+      throw new Error(`眼睛图层重叠 ${activity}/${kind} t=${t}`);
+    }
     draw(scene, camera);
     return renderer.domElement;
   };

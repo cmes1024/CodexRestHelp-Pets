@@ -31,6 +31,8 @@ test("自动探索默认开启，空闲后才尝试，免打扰和换宠取消�
   const listeners = {};
   const env = {
     Date: { now: () => now },
+    getSelection: () => ({ isCollapsed: true }),
+    clearTimeout() {},
     clearInterval() {
       tick = null;
     },
@@ -48,7 +50,7 @@ test("自动探索默认开启，空闲后才尝试，免打扰和换宠取消�
     document: {
       hasFocus: () => true,
       hidden: false,
-      activeElement: { closest: () => true },
+      activeElement: { closest: () => ({matches: () => false}) },
     },
   };
   runInNewContext(source, env);

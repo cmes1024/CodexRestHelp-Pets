@@ -12,7 +12,7 @@ import { createHash } from "node:crypto";
 import { deflateSync, crc32 } from "node:zlib";
 
 const out = process.argv[2] || "dist/CodexPets-v2.24";
-const index = { schema: 1, libraryId: "codexrest", revision: 23, entries: [] };
+const index = { schema: 1, libraryId: "codexrest", revision: 24, entries: [] };
 const portraits = JSON.parse(readFileSync("pet-assets/portrait-sources.json","utf8"));
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 function save(path, data) {
@@ -20,7 +20,7 @@ function save(path, data) {
   writeFileSync(join(out, path), data);
 }
 function pack(kind, key, name, group, build) {
-  const version = key === "codexrest/bolt" ? "2.24.0" :
+  const version = key === "codexrest/bolt" ? "2.24.1" :
     Object.hasOwn(portraits,key.split("/")[1]) ? "2.0.1" : "2.0.0";
   const root =
     (kind === "pet" ? "pets/" : "shared/") +
