@@ -1,3 +1,4 @@
+import { score } from "./score.js";
 // Refresh only derived files. Character art, models, scripts and role.md are inputs.
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -98,7 +99,11 @@ function createFolder(c) {
         for (const index of gaitFrames) extract(index, "move-" + index);
     }
     if (id !== "bolt") {
-      put("repertoire.md", repertoire(id, name));
+      const listing = repertoire(id, name);
+      put("repertoire.md", listing);
+      score({id,name,put,pet,layouts:base.layouts,listing,
+        read: file => read(file === "guide" ? "characters/drawing.md" : join("characters",id,file))});
+      put("tools/pack.py",read("shared/pack.py"));
       const start = guide.indexOf("## 交给绘制方");
       if (start < 0) throw Error("缺少制作约定");
       put("production.md", guide.slice(start).replace("离线图文稿已将三者合并。",""));
