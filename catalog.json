@@ -7,7 +7,7 @@
       "name": "小蓝",
       "version": "2.24.1",
       "minPluginVersion": "1.45.9",
-      "url": "fa4807d09834ab66f50348aed76dac7af80206966ea059e0de12acf5028be3f8.json",
+      "url": "releases/bolt/fa4807d09834ab66f50348aed76dac7af80206966ea059e0de12acf5028be3f8.json",
       "sha256": "fa4807d09834ab66f50348aed76dac7af80206966ea059e0de12acf5028be3f8",
       "size": 72364,
       "assetBytes": 26437656
@@ -17,7 +17,7 @@
       "name": "星环",
       "version": "2.1.0",
       "minPluginVersion": "1.45.10",
-      "url": "cd4a64084d93290aa8a476482ca1448c2ccca95ae79ecd2eff789763b294f4f7.json",
+      "url": "releases/orbit/cd4a64084d93290aa8a476482ca1448c2ccca95ae79ecd2eff789763b294f4f7.json",
       "sha256": "cd4a64084d93290aa8a476482ca1448c2ccca95ae79ecd2eff789763b294f4f7",
       "size": 9741,
       "assetBytes": 8870751
@@ -27,7 +27,7 @@
       "name": "芽芽",
       "version": "2.0.0",
       "minPluginVersion": "1.31.0",
-      "url": "e12f6e845a957257105446effb4892e5c4c1085559b4ce1ab21075c10faf2797.json",
+      "url": "releases/sprout/e12f6e845a957257105446effb4892e5c4c1085559b4ce1ab21075c10faf2797.json",
       "sha256": "e12f6e845a957257105446effb4892e5c4c1085559b4ce1ab21075c10faf2797",
       "size": 7131,
       "assetBytes": 4001316
@@ -37,7 +37,7 @@
       "name": "钟羽",
       "version": "2.0.1",
       "minPluginVersion": "1.31.1",
-      "url": "74e31fd3d52ef2b752d557402ace45557c9696e394a0bb8f727063dc37e6db05.json",
+      "url": "releases/owl/74e31fd3d52ef2b752d557402ace45557c9696e394a0bb8f727063dc37e6db05.json",
       "sha256": "74e31fd3d52ef2b752d557402ace45557c9696e394a0bb8f727063dc37e6db05",
       "size": 6470,
       "assetBytes": 6501711
@@ -47,7 +47,7 @@
       "name": "幼龙",
       "version": "2.0.1",
       "minPluginVersion": "1.31.1",
-      "url": "caa97a309b5470bfd1bfc3b1192e5acc0cc679d9c691002a0fa9e7691472eae0.json",
+      "url": "releases/draco/caa97a309b5470bfd1bfc3b1192e5acc0cc679d9c691002a0fa9e7691472eae0.json",
       "sha256": "caa97a309b5470bfd1bfc3b1192e5acc0cc679d9c691002a0fa9e7691472eae0",
       "size": 6475,
       "assetBytes": 7791313
@@ -57,7 +57,7 @@
       "name": "发条",
       "version": "2.0.1",
       "minPluginVersion": "1.31.1",
-      "url": "7fa02dcd422af03103acaa1d900cc440177912aff3dbaea258adda4c30174725.json",
+      "url": "releases/tick/7fa02dcd422af03103acaa1d900cc440177912aff3dbaea258adda4c30174725.json",
       "sha256": "7fa02dcd422af03103acaa1d900cc440177912aff3dbaea258adda4c30174725",
       "size": 6471,
       "assetBytes": 7165341
@@ -67,7 +67,7 @@
       "name": "云朵",
       "version": "2.0.0",
       "minPluginVersion": "1.31.0",
-      "url": "86f62d86916b817074d970e0bb03be046e39717dab47b8814a7d898bcf3d4d7d.json",
+      "url": "releases/cloud/86f62d86916b817074d970e0bb03be046e39717dab47b8814a7d898bcf3d4d7d.json",
       "sha256": "86f62d86916b817074d970e0bb03be046e39717dab47b8814a7d898bcf3d4d7d",
       "size": 4140,
       "assetBytes": 1867
