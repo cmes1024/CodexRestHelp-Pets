@@ -25,12 +25,12 @@
     {
       "id": "codexrest/sprout",
       "name": "芽芽",
-      "version": "2.0.0",
-      "minPluginVersion": "1.31.0",
-      "url": "releases/sprout/e12f6e845a957257105446effb4892e5c4c1085559b4ce1ab21075c10faf2797.json",
-      "sha256": "e12f6e845a957257105446effb4892e5c4c1085559b4ce1ab21075c10faf2797",
-      "size": 7131,
-      "assetBytes": 4001316
+      "version": "2.1.0",
+      "minPluginVersion": "1.45.28",
+      "url": "releases/sprout/8accd7e9b76dfe1196e1dfa6443173f49c61d8a46965dc3bd877dd5a9c06aba2.json",
+      "sha256": "8accd7e9b76dfe1196e1dfa6443173f49c61d8a46965dc3bd877dd5a9c06aba2",
+      "size": 45601,
+      "assetBytes": 24257594
     },
     {
       "id": "codexrest/owl",

@@ -1,0 +1,13 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+process.chdir(__dirname);
+const read=p=>fs.readFileSync(p,'utf8');
+const {scenes,dialogue,all}=require('./score.cjs');
+const dest='../../dist/dialogue';
+fs.mkdirSync(dest,{recursive:true});
+const write=(name,v)=>fs.writeFileSync(dest+'/'+name,v);
+write('dialogue.json',JSON.stringify(dialogue,null,2));
+write('cues.json',JSON.stringify(scenes,null,2));
+const engine=read('../../dist/closeup/hd.html').split('<script>')[1].split('</script>')[0];
+assert(engine.includes('function drawStudy'));
+write('index.html',read('view.html').replace('/* engine */',()=>engine).replace('/* scenes */',()=>JSON.stringify(scenes)));
+console.log(scenes.length,all.length,Math.max(...all.map(s=>s.length)));

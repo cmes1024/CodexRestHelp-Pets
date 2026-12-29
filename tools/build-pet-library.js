@@ -1,3 +1,4 @@
+import { addSprout } from "../characters/sprout/experiments/dialogue/activities.js";
 import { addOrbit } from "../characters/orbit/tools/orbit/activities.js";
 import { addActivities } from "../characters/bolt/tools/bolt/activities.js";
 // Reproducible offline library. No browser or third-party image libraries needed.
@@ -23,6 +24,7 @@ function save(path, data) {
 }
 function pack(kind, key, name, group, build) {
   const version = key === "codexrest/bolt" ? "2.24.2" :
+    key === "codexrest/sprout" ? "2.1.0" :
     key === "codexrest/orbit" ? "2.4.1" :
     Object.hasOwn(portraits,key.split("/")[1]) ? "2.0.1" : "2.0.0";
   const root =
@@ -114,6 +116,7 @@ for (const { id, name, group } of companions) {
       "images/poses.png",
       read(id + ".png"),
     );
+    if (id === "sprout") addSprout(p,asset,read);
     if (id === "orbit") addOrbit(p,asset,read);
     if (id === "bolt") {
       asset("clip-pickup","motion/pickup.webp",read("bolt-parts/joint-pickup.webp"));

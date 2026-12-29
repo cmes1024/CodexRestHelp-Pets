@@ -1,4 +1,4 @@
-import { drawLine as pickLine } from "../../CodexRestHelp/extension/pet-dialogue.js";
+import { drawCue, drawLine as pickLine } from "../../CodexRestHelp/extension/pet-dialogue.js";
 import { validateDialogue } from "../../CodexRestHelp/extension/pet-schema.js";
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
@@ -56,7 +56,7 @@ test("小蓝正式图集全部匹配，云朵独立提供低帧率待机", async
   const blobs = new Map();
   for(const batch of [plans.slice(0,2),plans.slice(2)])
     for(const [hash,blob] of await prepare(source,batch,decode)) blobs.set(hash,blob);
-  assert.equal(blobs.size, 120);
+  assert.equal(blobs.size, 138);
   for (const [slot, hash] of Object.entries(bolt.refs)) {
     if (
       slot.startsWith("activity:") ||
@@ -346,13 +346,15 @@ test("自主活动可复用本包待机图集，拒绝越界分段", async () =>
   await assert.rejects(inspect(await fixture(999)), /越界/);
 });
 
-test("小蓝和星环的活动按素材定义持续，逆向起身，重复通知不重置，滚动次数有限", async () => {
+test("小蓝、星环和芽芽的活动按素材定义持续，逆向起身，重复通知不重置，滚动次数有限", async () => {
   const { runInNewContext } = await import("node:vm");
   const orbit = localPets.find(p => p.id === "orbit");
   assert.equal(orbit.activities.length,bolt.activities.length);
   assert.equal(orbit.activities.length,18);
   assert.equal(orbit.version,"2.4.1");
-  for (const companion of [bolt, orbit]) for (const activity of companion.activities) {
+  const sprout = localPets.find(p => p.id === "sprout");
+  assert.equal(sprout.activities.length,18);
+  for (const companion of [bolt, orbit, sprout]) for (const activity of companion.activities) {
     const initialDelay = companion === bolt ? 8000 : 15000;
     let time = 0,
       next,
@@ -399,6 +401,17 @@ test("小蓝和星环的活动按素材定义持续，逆向起身，重复通�
     for (let i = 0; !done && i < 10000; i++) {
       actor.configure(pet);
       await next();
+    }
+    if (companion === sprout) {
+      const {id,cues,loop}=activity;
+      assert.deepEqual(frames.map(([,i])=>i),Array.from({length:16*loop.fps},(_,i)=>i));
+      assert.deepEqual(reactions,[[id,cues[0]]]);
+      assert.equal(sprout.dialogue.openings[id].length,8);
+      const state={};
+      for(let cue=1;cue<=3;cue++){
+        const lines=Array.from({length:4},()=>drawCue(sprout.dialogue,id,cue,state));
+        assert.deepEqual(new Set(lines),new Set(sprout.dialogue.musings[id].slice(cue*4-4,cue*4)));
+      }
     }
     if (companion === orbit) {
       const count=activity.id==="bloom"?496:320;
@@ -1139,9 +1152,9 @@ test("同一星期的四个本地时段有不同闲聊，每个时段只插入�
 
 test("台词随素材导入，画廊只分发能力标志，旧包和其他伙伴不会继承小蓝台词", () => {
   assert.deepEqual(bolt.dialogue, JSON.parse(readFileSync("characters/bolt/pet-assets/bolt-dialogue.json")));
-  assert.deepEqual(localPets.filter(p=>p.dialogue).map(p=>p.id),["bolt","orbit"]);
+  assert.deepEqual(localPets.filter(p=>p.dialogue).map(p=>p.id),["bolt","orbit","sprout"]);
   const cards = catalog({localPets});
-  assert.deepEqual(cards.filter(p => p.hasDialogue).map(p => p.id), ["bolt","orbit"]);
+  assert.deepEqual(cards.filter(p => p.hasDialogue).map(p => p.id), ["bolt","orbit","sprout"]);
   const orbit = localPets.find(p=>p.id==="orbit");
   assert.deepEqual(cards.filter(p=>p.orbitLife).map(p=>p.id),["orbit"]);
   for(const change of [{version:"2.0.0"},{clips:{}},{activities:[]},{refs:{}}]){

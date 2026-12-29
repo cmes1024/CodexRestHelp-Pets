@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>芽芽的林间小事 · 18 段试片</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f3ea;color:#283d32;font:15px/1.6 system-ui,"PingFang SC",sans-serif}
+main{width:min(93vw,1024px);margin:4vh auto}
+header{display:flex;justify-content:space-between;align-items:end;margin-bottom:24px}
+h1{font-size:30px;margin:0;letter-spacing:2px;font-family:serif}
+small,output,b{font:12px/1.5 ui-monospace,monospace;letter-spacing:1px;color:#797d68}
+article{display:grid;grid-template-columns:226px 1fr;gap:28px}
+nav{display:grid;gap:2px;max-height:598px;overflow:auto;scrollbar-width:thin}
+nav strong{margin:12px 0 3px 12px;color:#986332;font-size:12px;letter-spacing:3px}
+nav strong:first-child{margin-top:0}
+button,select{border:1px solid #cbd0bf;border-radius:9px;font:inherit;color:inherit;background:none;padding:6px 12px;cursor:pointer}
+nav button{text-align:left;border-color:transparent;padding:5px 12px}
+button:hover,select:hover{border-color:#80966c}
+button[aria-current=true],#play{background:#395f46;color:#fff}
+button[aria-current=true] b{color:#cbdeb7}
+b{display:inline-block;width:32px}
+section{height:359px;background:#293b33;border-radius:18px;position:relative;display:grid;place-items:center}
+section.light{background:white;box-shadow:inset 0 0 0 1px #e2dfd4}
+section.flip canvas{transform:scaleX(-1)}
+#mini{position:absolute;bottom:8px;right:8px}
+section.flip #mini{left:8px;right:auto}
+h2{font-size:20px;margin:17px 0 4px}output{float:right;margin-top:7px}
+p{margin:0 0 16px;color:#5d7060}
+input{width:100%;accent-color:#50724a;margin:0 0 16px}
+footer{display:flex;flex-wrap:wrap;gap:7px;font-size:14px}
+div{min-width:0}
+@media(max-width:770px){article{display:flex;flex-direction:column-reverse;gap:14px}nav{grid-template-columns:1fr 1fr;max-height:none}nav strong{grid-column:1/-1}nav button{font-size:14px;padding:5px}section{height:286px}header{margin-bottom:15px}main{margin:15px auto}h1{font-size:23px}header>small{display:none}}
+</style>
+<main>
+<header><div><small>SPROUT　 /　 FOREST JOURNAL</small><h1>芽芽的林间小事</h1></div><small>18 段无声试片　 ·　 每段 16 秒</small></header>
+<article>
+<nav></nav>
+<div>
+<section><canvas width="240" height="240"></canvas><canvas id="mini" width="128" height="128" style="width:64px;height:64px"></canvas></section>
+<h2><output></output><span></span></h2><p></p>
+<input type="range" min="0" max="255" value="0" aria-label="逐帧查看">
+<footer>
+<button id="play">暂停</button><button id="next">下一段</button><button id="mode">顺序播放</button>
+<button id="size">只看角落</button>
+<select aria-label="角落尺寸"><option>40 px</option><option selected>64 px</option><option>120 px</option></select>
+<button id="bg">浅色底</button><button id="flip">镜像</button>
+</footer>
+</div>
+</article>
+</main>
+<script>
+const list=[
+ ['turnip','拔萝卜摔个屁股墩','试了两次都拔不动，第三回连自己也弹了起来。坐了个屁股墩，萝卜倒是接住了。'],
+ ['nursery','给小苗挡风','风把小苗吹弯了。芽芽收回想扶它的手，转身给它挡风，等它自己站直。'],
+ ['dew','接住一滴露','那颗露珠挂在大叶尖上迟迟不掉。一碰到手套，它就分成了两颗。'],
+ ['acorn','橡果越狱','篮子一歪，最大的橡果跑了。拿靴尖拦一下，再抛回去。'],
+ ['jam','尝一口莓果酱','用木勺慢慢压碎浆果，不小心溅了一身。先尝一口再说。'],
+ ['popcorn','锅盖飞了','凑近听动静，砰，锅盖先飞了。躲过一阵爆米花雨，捡到最后一朵。'],
+ ['nest','帽顶练飞','小鸟从蛋壳里探头，踩着芽芽的手跳上橡果帽，歇一歇再飞回窝里。'],
+ ['bridge','甲虫的小桥','放下一块木板。甲虫走到一半犹豫了，芽芽也不敢动，直到它过了河。'],
+ ['snail','等蜗牛开饭','递出去一片叶子，等得快睡着了。再一睁眼，蜗牛已爬到靴尖。'],
+ ['rain','借你半边伞','发现雨里有只小青蛙，便蹲下来把荷叶偏过去。没想到它还会跳着接雨。'],
+ ['flute','树桩上的听众','吹两句草笛，停下来听小鸟回话。最后一小段，它们一起合拍。'],
+ ['lantern','借一盏萤火','萤火虫把玻璃罐照亮了。芽芽提起来看了一会儿，又让它们飞走。'],
+ ['bounce','蘑菇蹦床','先试探地踩一下，越弹越高。最后一次落下，抖出一圈孢子。'],
+ ['swing','秋千落叶','蹬起小木靴，围巾追着摆。树枝上有几片叶子也想跟着荡。'],
+ ['kite','风筝放芽芽','风突然大了，芽芽被牵得连跳两次。压低身子，才把风筝稳住。'],
+ ['ferry','一叶小舟','坐稳划出几桨，小鱼突然跃过船头。芽芽缩了缩脖子，等水面平静再划。'],
+ ['seed','把风种下来','吹散一朵蒲公英，跳起来追最后一粒。它悠悠落进小盆，冒出两片新叶。'],
+ ['siesta','大叶子午睡','把大叶片当被子，怀里留一颗橡果。侧身蜷一会儿，睡醒了再慢慢坐起。']
+];
+const $=q=>document.querySelector(q),range=$('input'),big=$('canvas'),mini=$('#mini');
+const ctx=big.getContext('2d'),corner=mini.getContext('2d');
+const buttons=list.map(([id,name],j)=>{
+ if(j%6===0){const h=document.createElement('strong');h.textContent=['花圃和小厨房','林间来客','顺着风去玩'][j/6];$('nav').append(h)}
+ const b=document.createElement('button');
+ b.innerHTML='<b>'+String(j+1).padStart(2,'0')+'</b>'+name;
+ b.onclick=()=>load(j);
+ $('nav').append(b);return b;
+});
+let current=-1,seq=0,playing=true,loop=false,elapsed=0,last=0,sheet=null,frame=-1;
+function draw(i){
+ if(!sheet)return;
+ ctx.clearRect(0,0,240,240);
+ ctx.drawImage(sheet,i%16*240,Math.floor(i/16)*240,240,240,0,0,240,240);
+ corner.clearRect(0,0,128,128);corner.drawImage(big,0,0,128,128);
+ frame=i;range.value=i;
+ $('output').value=(i/16).toFixed(1)+' / 16 s';
+}
+function play(v){playing=v;$('#play').textContent=v?'暂停':'继续';last=0}
+async function load(j){
+ const token=++seq;
+ current=j;play(false);sheet=null;frame=-1;elapsed=0;
+ const [id,title,desc]=list[j];
+ buttons.forEach((b,i)=>b.setAttribute('aria-current',i===j));
+ $('span').textContent=title;$('p').textContent=desc;
+ $('output').value='载入中';range.value=0;
+ try{
+   const img=new Image();img.src='../../dist/meadow/'+id+'.webp';
+   await img.decode();if(token!==seq)return;sheet=img;
+   draw(0);play(true);
+ }catch{if(token===seq)$('output').value='请先渲染图集'}
+}
+function tick(now){
+ if(playing&&sheet){
+   if(last)elapsed+=Math.min(100,now-last);
+   last=now;
+   const i=Math.floor(elapsed*.016);
+   if(i>255){
+     if(loop){elapsed=0;draw(0)}else load((current+1)%list.length);
+   }else if(frame!==i)draw(i);
+ }
+ requestAnimationFrame(tick);
+}
+range.oninput=()=>{play(false);elapsed=+range.value*62.5;draw(+range.value)};
+$('#play').onclick=()=>play(!playing);
+$('#next').onclick=()=>load((current+1)%list.length);
+$('#bg').onclick=e=>e.target.textContent=$('section').classList.toggle('light')?'深色底':'浅色底';
+$('#flip').onclick=()=>$('section').classList.toggle('flip');
+$('select').onchange=e=>mini.style.width=mini.style.height=parseInt(e.target.value)+'px';
+$('#size').onclick=e=>{big.hidden=!big.hidden;e.target.textContent=big.hidden?'同步放大':'只看角落'};
+$('#mode').onclick=e=>{loop=!loop;e.target.textContent=loop?'单段循环':'顺序播放'};
+load(0);requestAnimationFrame(tick);
+</script>
+</html>

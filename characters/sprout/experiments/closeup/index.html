@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>芽芽 · 三段动作对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f4eb;color:#263e36;font:15px/1.6 system-ui}
+main{width:min(94vw,910px);margin:5vh auto}h1{font:600 30px serif;letter-spacing:2px;margin:5px 0 22px}
+small,output{font:13px ui-monospace,monospace;color:#717d68;letter-spacing:1px}
+nav,footer{display:flex;gap:8px;flex-wrap:wrap}
+button,select{background:none;border:1px solid #cdd1c0;border-radius:9px;padding:7px 14px;font:inherit;color:inherit;cursor:pointer}
+button[aria-pressed=true],#play{background:#355642;border-color:#355642;color:white}
+button:hover,select:hover{border-color:#517e58}
+article{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:17px 0 10px}
+section{height:335px;background:#293933;position:relative;border-radius:18px;display:grid;place-items:center;overflow:hidden}
+section b{position:absolute;top:15px;left:19px;color:#d2dcca;font-size:13px;font-weight:450}
+.light section{background:#fff}.light section b{color:#526249}
+canvas{width:min(42vw,240px)}.small canvas{width:64px;position:absolute;bottom:10px;right:10px}
+input{width:100%;accent-color:#396245}
+p{min-height:24px;color:#596b59}
+output{float:right;margin-top:5px}aside{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 24px}
+aside button{background:#e8ebdc;border:0;font-size:14px;padding:5px 10px}
+@media(max-width:670px){section{height:56vw}section b{top:7px;left:12px;font-size:12px}button,select{padding:6px 10px;font-size:13px}main{margin:16px auto}article{gap:6px}h1{font-size:25px}output{float:none;display:block}}
+</style>
+<main>
+<small>SPROUT　/　动作试片　02</small>
+<h1>芽芽的林间小事</h1>
+<nav></nav>
+<article><section><b>上一版　16 fps</b><canvas width="240" height="240"></canvas></section>
+<section><b>新版　24 fps</b><canvas width="240" height="240"></canvas></section></article>
+<output>载入中</output><p></p>
+<input type="range" min="0" max="383" value="0" aria-label="逐帧对照">
+<aside></aside>
+<footer>
+<button id="play">暂停</button><button id="reset">从头看</button><button id="loop">顺序播放</button>
+<select aria-label="播放速度"><option value="1">原速</option><option value=".5">半速</option><option value=".25">四分之一速</option></select>
+<button id="small">切到 64 像素</button><button id="light">浅色背景</button>
+</footer>
+</main>
+<script>
+const list=[
+ ['turnip','拔萝卜','先试探着拔两下，换个脚位再使劲。萝卜一松，芽芽抱着它坐了个墩。',[[3.1,'第一次使劲'],[5.1,'换手站稳'],[8.7,'萝卜出土'],[12.8,'捧起来看']]],
+ ['jam','尝果酱','扶碗搅拌，尝完第一口酸得缩了起来。又舀一勺，最后才想起擦嘴。',[[2,'搅拌'],[5.2,'舀起'],[7.1,'有点酸'],[11.5,'再来一口'],[14,'擦嘴']]],
+ ['siesta','叶床午睡','打完哈欠抱紧小兔子，压低枕头，拉起叶被。偷偷睁眼看了一下，又睡着了。',[[1,'打哈欠'],[3.7,'抱着躺下'],[6.2,'拉被角'],[8,'偷瞄'],[9.6,'翻身']]]
+];
+const $=q=>document.querySelector(q),all=q=>Array.from(document.querySelectorAll(q)),slider=$('input');
+const ctx=all('canvas').map(c=>c.getContext('2d'));
+const bundle=null;
+const nav=list.map((a,j)=>{const b=document.createElement('button');b.textContent=a[1];b.onclick=()=>openScene(j);$('nav').append(b);return b});
+let current=0,ticket=0,elapsed=0,last=0,loop=false,playing=true,pics;
+function run(v){playing=v;last=0;$('#play').textContent=v?'暂停':'继续'}
+function draw(){
+ if(!pics)return;
+ const i=Math.min(383,Math.floor(elapsed*.024)),j=Math.floor(i*2/3);
+ slider.value=i;$('output').value=(elapsed/1000).toFixed(2)+' / 16 s';
+ for(const [n,f,img] of [[0,j,pics[0]],[1,i%128,pics[1+Math.floor(i/128)]]]){
+   ctx[n].clearRect(0,0,240,240);ctx[n].drawImage(img,f%16*240,Math.floor(f/16)*240,240,240,0,0,240,240);
+ }
+}
+function seek(ms){elapsed=ms;draw()}
+async function openScene(j){
+ const id=++ticket;current=j;pics=null;run(false);
+ nav.forEach((b,k)=>b.setAttribute('aria-pressed',j===k));
+ const [name,title,line,cues]=list[j];
+ $('p').textContent=line;$('output').value='载入中';$('aside').replaceChildren();
+ for(const [sec,text] of cues){
+  const b=document.createElement('button');b.textContent=text;b.onclick=()=>{seek(sec*1000);run(true)};$('aside').append(b)
+ }
+ try{
+  const images=await Promise.all(['meadow/'+name,...[0,1,2].map(i=>'closeup/'+name+i)].map(async file=>{
+    const img=new Image();img.src=bundle?.[file]??'../../dist/'+file+'.webp';await img.decode();return img;
+  }));
+  if(id!==ticket)return;pics=images;seek(0);run(true)
+ }catch{if(id===ticket)$('output').value='图集未加载'}
+}
+function tick(now){
+ if(playing&&pics){
+   if(last)elapsed+=Math.min(100,now-last)*Number($('select').value);
+   if(elapsed>=16000){if(loop)seek(0);else openScene((current+1)%list.length)}
+   last=now;draw();
+ }
+ requestAnimationFrame(tick)
+}
+$('#play').onclick=()=>run(!playing);$('#reset').onclick=()=>{seek(0);run(true)};
+$('#loop').onclick=e=>{loop=!loop;e.target.textContent=loop?'单段循环':'顺序播放'};
+$('#small').onclick=e=>e.target.textContent=$('article').classList.toggle('small')?'恢复放大':'切到 64 像素';
+$('#light').onclick=e=>e.target.textContent=$('article').classList.toggle('light')?'深色背景':'浅色背景';
+slider.oninput=()=>{run(false);seek(1000*(+slider.value+.01)/24)};
+openScene(0);requestAnimationFrame(tick);
+</script></html>

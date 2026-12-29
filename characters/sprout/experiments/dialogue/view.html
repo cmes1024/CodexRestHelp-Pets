@@ -1,0 +1,81 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>芽芽 · 林间自言自语</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f3e9;color:#254636;font:15px/1.6 system-ui}main{max-width:1220px;margin:auto;padding:22px}header,.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h1{font-size:25px;margin:0 auto 0 0}article{display:grid;grid-template-columns:170px minmax(320px,1fr) minmax(360px,1fr);gap:20px;margin-top:20px;align-items:start}button,select{font:inherit;color:inherit;border:0;background:#ece8da;border-radius:9px;cursor:pointer;padding:6px 11px}button:hover{background:#dae5ce}button.active,button[aria-pressed=true]{background:#315944;color:white}nav{display:grid;gap:3px}nav button{text-align:left;font-size:14px}section{position:sticky;top:12px}figure{margin:0;position:relative;background:#22382f;border-radius:20px;height:clamp(310px,38vw,490px);display:flex;justify-content:center;align-items:end}canvas{height:79%;max-width:100%;object-fit:contain}figure.small canvas{width:64px;height:64px}figure.small{align-items:center}#bubble{position:absolute;top:6%;max-width:96%;padding:10px 16px;border-radius:14px;background:#fffdf5;color:#283d2f;box-shadow:0 4px 12px #11251a25}figure.small #bubble{top:calc(50% - 99px)}#bubble:after{content:'';position:absolute;left:48%;bottom:-7px;border:8px solid transparent;border-top-color:#fffdf5;border-bottom:0}input{width:100%;accent-color:#365741;margin:15px 0}h2{margin:0;font-size:19px}h3{margin:9px 0 4px;font:600 13px system-ui;color:#627755}aside button{font-size:14px;margin:3px 4px 0 0;background:#fffefa;text-align:left}output{margin-left:auto;font-variant-numeric:tabular-nums}small{color:#60735d}p{margin:8px 0}
+@media(max-width:930px){article{grid-template-columns:1fr 1fr}nav{grid-column:1/-1;display:flex;overflow:auto}nav button{white-space:nowrap}}@media(max-width:720px){article{display:block}section{position:relative;top:0;margin:12px 0}main{padding:12px}}
+</style>
+<main><header><h1>芽芽 · 林间自言自语</h1><small>18 段小事　360 句台词</small><select aria-label="气泡频率"><option>自然抽选</option><option>逐段审阅</option><option>安静</option></select></header>
+<article><nav></nav><section><figure><canvas></canvas><canvas hidden></canvas><div id="bubble" hidden></div></figure>
+<input type="range" min="0" max="15.99" step=".01" value="0" aria-label="进度">
+<div class="controls"><button id="play">暂停</button><button id="redo">换句重播</button><button id="small">64 像素</button><output></output></div>
+<p><small>点台词查看对应动作。自然抽选每轮一至两句，逐段审阅会依次展示各节点。手动点选可预览任一句。</small></p></section>
+<aside></aside></article></main>
+<script>/* engine */</script>
+<script>
+(()=>{
+const scenes=/* scenes */;
+const $=q=>document.querySelector(q),[hd,flat]=document.querySelectorAll('canvas'),ctx=flat.getContext('2d'),bar=$('input'),bubble=$('#bubble'),mode=$('select');
+flat.width=flat.height=240;renderer.setSize(720,720,false);
+const memory=new Map();
+let index=-1,t=0,prev=0,playing=false,atlas=null,frame=-1,chosen=[],manual=null,token=0;
+function play(v){playing=v;prev=0;$('#play').textContent=v?'暂停':'继续'}
+function plan(){
+ const {groups}=scenes[index];
+ const special=Math.floor(Math.random()*3)+1;
+ chosen=groups.map((g,j)=>{
+  const k=index*4+j;
+  const last=memory.get(k);
+  const options=g.lines.filter(l=>l!==last);
+  const line=options[Math.floor(Math.random()*options.length)];
+  if(mode.selectedIndex===2||(!mode.selectedIndex&&(j?j!==special:Math.random()<.53)))return null;
+  memory.set(k,line);return line;
+ });
+}
+function render(){
+ const {id,groups}=scenes[index],fps=studies[id]?24:16,i=Math.floor(t*fps);
+ if(frame!==i){
+   if(studies[id])drawStudy(id,i);
+   else if(atlas){ctx.clearRect(0,0,240,240);ctx.drawImage(atlas,i%16*240,Math.floor(i/16)*240,240,240,0,0,240,240)}
+   frame=i;
+ }
+ bar.value=t;$('output').textContent=t.toFixed(1)+' / 16 s';
+ let text='';
+ groups.forEach((g,j)=>{
+  const end=Math.min(g.time+2.45,(groups[j+1]?.time??16)-.12,id==='flute'?[1.9,2.97,8.32,15.6][j]:16,id==='siesta'?[1,4.95,7.45,9.4][j]:16,id==='popcorn'&&j===3?11.25:16);
+  if(t>=g.time&&t<end)text=manual?.j===j?manual.line:chosen[j];
+ });
+ bubble.hidden=!text;bubble.textContent=text||'';
+ document.querySelectorAll('aside button').forEach(b=>b.classList.toggle('active',b.textContent===text));
+}
+async function open(j){
+ const n=++token;index=j;play(false);t=0;frame=-1;atlas=null;manual=null;plan();
+ const {id,title,groups}=scenes[j];
+ tabs.forEach((o,i)=>o.setAttribute('aria-pressed',i===j));
+ $('aside').replaceChildren();const titleEl=document.createElement('h2');titleEl.textContent=title;$('aside').append(titleEl);
+ groups.forEach((g,k)=>{
+ const h=document.createElement('h3');h.textContent=g.time.toFixed(2)+' 秒　'+g.label;$('aside').append(h);
+ g.lines.forEach(line=>{const b=document.createElement('button');b.textContent=line;b.onclick=()=>{manual={j:k,line};play(false);t=g.time+.08;render()};$('aside').append(b)});
+ });
+ hd.hidden=!studies[id];flat.hidden=!!studies[id];bubble.hidden=true;
+ if(studies[id])startStudy(id);
+ else{
+  ctx.clearRect(0,0,240,240);
+  const img=new Image();img.src='../meadow/'+id+'.webp';await img.decode();if(token!==n)return;atlas=img;
+ }
+ render();play(true);
+}
+const tabs=scenes.map(({title},j)=>{const b=document.createElement('button');b.textContent=String(j+1).padStart(2,'0')+'　'+title;b.onclick=()=>open(j);$('nav').append(b);return b});
+$('#redo').onclick=()=>open(index);$('#play').onclick=()=>play(!playing);
+$('#small').onclick=e=>e.target.textContent=$('figure').classList.toggle('small')?'大图':'64 像素';
+bar.oninput=()=>{manual=null;t=+bar.value;play(false);render()};
+mode.onchange=()=>open(index);
+function tick(now){
+ if(playing&&!document.hidden){
+   if(prev)t+=Math.min(now-prev,100)/1000;prev=now;
+   if(t>=16)open((index+1)%scenes.length);else render();
+ }
+ requestAnimationFrame(tick);
+}
+open(0);requestAnimationFrame(tick);
+})();
+</script></html>
