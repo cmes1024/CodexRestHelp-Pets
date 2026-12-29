@@ -2,7 +2,7 @@ const {chromium}=require('playwright');
 const {execFileSync}=require('node:child_process');
 const {pathToFileURL}=require('node:url');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const out=path.resolve(__dirname,'../../dist/corner');
+const out=path.resolve(__dirname,'../../dist/corner-motion');
 (async()=>{
  // Playwright normally forces every tab to report focus. Attach without
  // overrides to a fresh local Chrome profile so page visibility is genuine.
@@ -25,6 +25,9 @@ const out=path.resolve(__dirname,'../../dist/corner');
   for(let j=0;j<count;j++){
     await page.locator('nav button').nth(j).click();
     await page.waitForFunction(j=>loaded&&current===j,j);
+    await page.selectOption('#mode',{index:3});
+    await page.waitForFunction(()=>loaded);
+    await page.evaluate(()=>{play(false);i=135;advance();if(i!==40)throw Error('sustained loop');});
     await page.locator('input').fill('121');
     for(const px of [64,40,120,240]){
       await page.selectOption('#size',px+' px');
@@ -37,7 +40,7 @@ const out=path.resolve(__dirname,'../../dist/corner');
   await page.selectOption('#size','64 px');
   await page.selectOption('#mode',{index:1});
   await page.waitForFunction(()=>loaded&&cycles>=3);
-  await page.evaluate(()=>{play(false);i=87;advance();if(i!==40)throw Error('loop');i=207;advance();if(!rest)throw Error('idle');rest=1;advance()});
+  await page.evaluate(()=>{play(false);i=135;advance();if(i!==40)throw Error('loop');i=255;advance();if(!rest)throw Error('idle');rest=1;advance()});
   await page.waitForFunction(()=>loaded&&current!==17);
   await page.evaluate(()=>{seek(117);document.querySelector('article').scrollTop=300;play(true)});
   const session=await context.newCDPSession(page);
@@ -54,7 +57,36 @@ const out=path.resolve(__dirname,'../../dist/corner');
   await page.evaluate(()=>play(false));
   assert.deepEqual(errors,[]);
   console.log('18 scenes, 4 sizes, loop, idle, resume OK');
-  if(process.argv.includes("--library"))return;
+  if(process.argv.includes("--library")){
+    // Only the two sustained phrases, in order, without a greeting, event or exit.
+    const assets=Object.keys(require(path.join(out,'frames.json')).names).map(id=>
+      'data:image/webp;base64,'+fs.readFileSync(path.join(out,'../../pet-assets/pet-motion-orbit-life-'+id+'.webp')).toString('base64'));
+    const frames=await page.evaluate(async assets=>{
+      const tiles=Array.from({length:96},()=>{
+        const c=document.createElement("canvas");c.width=840;c.height=444;
+        const g=c.getContext("2d");g.fillStyle="#101b32";g.fillRect(0,0,c.width,c.height);
+        g.imageSmoothingQuality="high";g.textAlign="center";g.font="14px system-ui";
+        return g;
+      });
+      for(const [j,id] of ids.entries()){
+        const s=new Image();s.src=assets[j];await s.decode();
+        const x=j%6*138+6,y=Math.floor(j/6)*144+6;
+        tiles.forEach((g,n)=>{
+          const k=40+n;
+          g.fillStyle="#1b2c48";g.beginPath();g.roundRect(x+4,y+4,130,136,14);g.fill();
+          g.drawImage(s,k%8*score.cell,Math.floor(k/8)*score.cell,score.cell,score.cell,x+19,y+7,100,100);
+          g.fillStyle="#ccddf5";g.fillText(score.names[id],x+69,y+124);
+        });
+      }
+      return tiles.map(g=>g.canvas.toDataURL().split(",")[1]);
+    },assets);
+    const files=frames.map((data,j)=>{
+      const f=path.join(out,'life-'+j+'.png');fs.writeFileSync(f,Buffer.from(data,'base64'));return f;
+    });
+    execFileSync('img2webp',['-loop','0','-lossy','-q','88','-d','83',...files,'-o',path.join(out,'everyday.webp')]);
+    for(const f of files)fs.unlinkSync(f);
+    return;
+  }
   const sources=Object.keys(require(path.join(out,'frames.json')).names).map(id=>
     'data:image/webp;base64,'+fs.readFileSync(path.join(out,id+'.webp')).toString('base64'));
   for(const [name,start] of [['six',0],['garden',6],['play',12]]){
@@ -63,8 +95,8 @@ const out=path.resolve(__dirname,'../../dist/corner');
     const c=document.createElement('canvas');c.width=480;c.height=304;
     const g=c.getContext('2d');g.imageSmoothingQuality='high';
     const list=[];
-    for(let n=0;n<256;n+=2){
-      const k=n<40?n:n<136?40+Math.floor((n-40)/2):n-48;
+    for(let n=0;n<352;n+=2){
+      const k=n<40?n:n<232?40+Math.floor((n-40)/2):n-96;
       g.fillStyle='#eaf1f5';g.fillRect(0,0,480,304);
       sheets.forEach((s,j)=>g.drawImage(s,k%8*240,Math.floor(k/8)*240,240,240,16+j%3*160,12+Math.floor(j/3)*152,128,128));
       list.push(c.toDataURL().split(',')[1]);

@@ -68,7 +68,7 @@ const names = ["小蓝", "星环", "芽芽", "钟羽", "幼龙", "发条"];
     // This profile blocks DNS. Serve only the exact gallery icons from the
     // built library, leaving stale hashes and other requests visible as errors.
     const path = require("node:path");
-    const library = path.resolve("dist/CodexPets-v2.26");
+    const library = path.resolve("dist/CodexPets-v2.27");
     const hashes = new Set(), boltHashes = new Set();
     for (const entry of require(path.join(library,"library.json")).entries) {
       for (const file of Object.values(require(path.join(library,entry.manifest)).assets)) {
@@ -180,7 +180,7 @@ const names = ["小蓝", "星环", "芽芽", "钟羽", "幼龙", "发条"];
       .filter({ hasText: "小蓝" })
       .getByText("重载素材")
       .click();
-    await (await chooseFolder).setFiles(process.cwd() + "/dist/CodexPets-v2.26");
+    await (await chooseFolder).setFiles(process.cwd() + "/dist/CodexPets-v2.27");
     await page.waitForSelector("#install:visible");
     assert.equal(await page.locator("#preview input").count(), 1);
     await page.locator("#install").click();
@@ -723,7 +723,7 @@ const names = ["小蓝", "星环", "芽芽", "钟羽", "幼龙", "发条"];
     await page.bringToFront();
     await page
       .locator("#folder")
-      .setInputFiles(process.cwd() + "/dist/CodexPets-v2.26");
+      .setInputFiles(process.cwd() + "/dist/CodexPets-v2.27");
     await page.waitForSelector("#install:visible");
     await page
       .locator("#preview input")

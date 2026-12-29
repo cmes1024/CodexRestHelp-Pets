@@ -9,7 +9,7 @@ function clearance(id,i){
   if(dailyProps[id])parts.push(dailyProps[id].prop);
   for(const part of parts)part.traverseVisible(o=>{
     if(!o.isMesh)return;
-    const loose=id==='glove'&&i>=91&&i<=153&&glove.getObjectById(o.id);
+    const loose=id==='glove'&&i>=139&&i<=201&&glove.getObjectById(o.id);
     const m=inv.clone().multiply(o.matrixWorld);
     const a=o.geometry.attributes.position;
     for(let j=0;j<a.count;j++){

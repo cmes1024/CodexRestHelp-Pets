@@ -351,7 +351,7 @@ test("小蓝和星环的活动按素材定义持续，逆向起身，重复通�
   const orbit = localPets.find(p => p.id === "orbit");
   assert.equal(orbit.activities.length,bolt.activities.length);
   assert.equal(orbit.activities.length,18);
-  assert.equal(orbit.version,"2.2.0");
+  assert.equal(orbit.version,"2.3.0");
   for (const companion of [bolt, orbit]) for (const activity of companion.activities) {
     const initialDelay = companion === bolt ? 8000 : 15000;
     let time = 0,
@@ -400,8 +400,9 @@ test("小蓝和星环的活动按素材定义持续，逆向起身，重复通�
       await next();
     }
     if (companion === orbit) {
-      assert.ok(frames.some(([, i]) => i === 167));
-      assert.deepEqual(frames.slice(-40).map(([,i])=>i),Array.from({length:40},(_,i)=>168+i));
+      assert.ok(frames.some(([, i]) => i === 215));
+      assert.deepEqual(frames.filter(([,i])=>i===40 || i===88).slice(0,2).map(([,i])=>i),[88,40]);
+      assert.deepEqual(frames.slice(-40).map(([,i])=>i),Array.from({length:40},(_,i)=>216+i));
       assert.ok(orbit.dialogue.openings[activity.id] || activity.id==="nap");
     }
     assert.equal(starts, 1);
@@ -1595,10 +1596,10 @@ test("星环正式调度只在空闲后侧卧，翻身一次，醒来正向收�
   for(let i=0;i<900;i++)await next();
   assert.deepEqual(events,["asleep"]);
   assert.equal(frames[0],0);
-  assert.equal(frames.filter(i=>i===167).length,1);
+  assert.equal(frames.filter(i=>i===215).length,1);
   actor.signal("input");
   for(let i=0;i<50&&actor.active;i++)await next();
-  assert.equal(frames.at(-1),207);
+  assert.equal(frames.at(-1),255);
   assert.deepEqual(events,["asleep","nap"]);
   actor.configure(null);
   {

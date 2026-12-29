@@ -57,9 +57,18 @@ register('bloom',c=>({...sidePose(c),bow:.08*c.nod-.14*c.surprise,
     ball(flower,pink,.29*cos(a),.29*sin(a),0,.29,.16,.12).rotation.z=a;
   }
   ball(flower,honey,0,0,.12,.235,.235,.14);
-  return ({hands,hover,surprise,recover})=>{
+  const pollen=Array.from({length:5},()=>ball(p,honey,0,0,0,.092));
+  return ({hands,hover,surprise,recover,second,pulse,rise,wave=0})=>{
     plant.position.copy(hands[0]);plant.position.x-=.24;plant.position.z+=.25;
-    stem.rotation.z=.12*hover+.36*surprise-.17*recover;
+    plant.rotation.z=.23*wave;
+    plant.rotation.y=.89*wave;
+    stem.rotation.z=.12*hover+.36*surprise-.17*recover+.24*wave;
+    const centre=p.worldToLocal(flower.getWorldPosition(V()));
+    pollen.forEach((dot,j)=>{
+      const t=rise(54+j,68+j);
+      dot.position.copy(centre).add(V((.6+.21*j)*t,(1.25-.24*j)*t,.31+.58*t));
+      scaleProp(dot,second?.094*pulse(53+j,57+j,62+j,69+j):0);
+    });
     flower.rotation.z=.28*hover-.44*surprise;
   };
 });
@@ -75,14 +84,18 @@ register('butterfly',c=>({...sidePose(c),left:1.35,turn:-.78*c.nod+.29*c.surpris
     ball(wing,pearl,s*.31,.25,.07,.094);
     return wing;
   });
-  return ({i,hands,hover,pulse,show})=>{
+  return ({i,hands,hover,pulse,show,second,sweep=0})=>{
     const flight=pulse(92,117,125,155);
     bug.position.copy(hands[0]).add(V(-.16,.48,.12));
     bug.position.lerp(V(-1.78,2.01,1.97),flight);
     bug.position.y+=.83*sin(pi*flight)+1.6*(1-show);
+    if(second){
+      bug.position.lerp(hands[1].clone().add(V(.08,.48,.23)),sweep);
+      bug.position.y+=1.16*sin(pi*sweep);bug.position.z+=1.72*sin(pi*sweep);
+    }else bug.position.y+=.68*sweep;
     bug.scale.setScalar(1.17);
     bug.rotation.z=.31*hover-.4*flight;
-    wings.forEach((w,j)=>w.rotation.y=(j?1:-1)*(.23+hover+.88*flight*sin(i*.77)));
+    wings.forEach((w,j)=>w.rotation.y=(j?1:-1)*(.23+hover+.88*(flight+sweep)*sin(i*.77)));
   };
 });
 register('lotus',c=>({...sidePose(c),turn:-.19*c.nod+.53*c.surprise,
@@ -128,13 +141,19 @@ register('biscuit',c=>({...heldPose(c),bow:.27*c.nod-.44*c.surprise+.12*c.recove
   cup(lid,pink,0,0,.56,.665,.665,.12);
   const cookie=badge(p,honey,0,0,0,.53);
   for(let k=0;k<3;k++)ball(cookie,oak,.11*cos(k*2.1),.11*sin(k*2.1),.09,.043);
-  return ({mid,i,pulse,rise})=>{
+  return ({mid,i,pulse,rise,a=0,b=0})=>{
     tin.position.set(0,mid.y,1.42);
+    tin.rotation.z=.19*a-.22*b;
     lid.rotation.x=-1.18*pulse(21,38,170,183);
     const t=rise(91,132);
     cookie.position.set(1.49*sin(t*pi),.18+.84*t+.61*sin(t*pi),2.06-.24*t);
     cookie.rotation.z=3.77*t;
-    scaleProp(cookie,pulse(90,101,121,132));
+    // Let one biscuit escape the tin, then tip it back before eating.
+    if(a||b){
+      cookie.position.set(.65*b,.37+.66*a+.44*b,2.08);
+      cookie.rotation.z=.83*a-.34*b;
+    }
+    scaleProp(cookie,pulse(90,101,121,132)+.67*a+.48*b);
   };
 });
 register('tea',c=>({...heldPose(c),bow:.08*c.nod-.3*c.surprise+.19*c.recover,
@@ -146,9 +165,10 @@ register('tea',c=>({...heldPose(c),bow:.08*c.nod-.3*c.surprise+.19*c.recover,
   cup(mug,aqua,.17,.85,0,.13,.13,.68);
   for(let j=0;j<7;j++)ball(mug,ink,.29*cos(j*2.4),-.34+.18*(j%2),.34,.096);
   const boba=ball(mug,ink,.17,.66,.14,.14);
-  return ({mid,surprise,pulse,rise})=>{
+  return ({mid,surprise,pulse,rise,b=0})=>{
     mug.position.set(-.13,mid.y+.03,1.48);
-    mug.rotation.z=.07*surprise;
+    mug.rotation.z=.07*surprise-.13*b;
+    mug.rotation.x=-.33*b;
     boba.position.y=.63+.21*rise(95,103)+.33*rise(124,137);
     boba.visible=pulse(94,97,134,137)>.1;
   };
@@ -161,12 +181,17 @@ register('pancake',c=>({...sidePose(c),left:.43,turn:-.46*c.nod,
   cup(pan,ink,0,0,0,.72,.55,.19);round(pan,gold,.09,.7,.04);
   const cake=group(pan);
   cup(cake,honey,0,0,0,.57,.57,.145);cup(cake,oak,0,.076,0,.5,.5,.014);
-  return ({hands,i,hover,pulse})=>{
+  return ({hands,i,hover,pulse,b=0,second})=>{
     pan.position.copy(hands[0]).add(V(-1.02,.08,.16));
-    pan.rotation.x=.31+.1*hover;
+    pan.rotation.x=.31+.1*hover+.27*b;
     const t=clamp01((i-101)/41);
     cake.position.set(-.25*sin(pi*t),.176+2.02*4*t*(1-t),.12);
-    cake.rotation.x=TAU*t;
+    // Once free of the pan the pancake follows its own ballistic arc.
+    const hop=clamp01((i-58)/19);
+    const height=4*hop*(1-hop);
+    cake.position.y+=height*(second?.98:.51);
+    cake.rotation.x=TAU*t+.46*height;
+    cake.rotation.z=.26*sin(TAU*hop);
     pan.rotation.z=.13*pulse(93,100,101,111)-.12*pulse(132,141,142,151);
   };
 });
@@ -184,13 +209,17 @@ register('fish',c=>({...sidePose(c),left:.58,leftPitch:.32-.76*c.surprise,
   ball(fish,cream,0,-.09,.07,.28,.14,.11);
   for(const s of [-1,1])ball(fish,honey,.39,s*.11,0,.21,.105,.09).rotation.z=s*.58;
   ball(fish,ink,-.19,.05,.166,.059);
-  return ({hands,i,hover,pulse})=>{
+  return ({hands,i,hover,pulse,b=0,wave=0})=>{
     const pull=pulse(96,116,128,148);
     rod.position.copy(hands[0]);rod.position.z+=.19;rod.rotation.z=.11*pull;
     const tip=V(-1.02,1.27,0).applyQuaternion(rod.quaternion).add(rod.position);
-    const length=tip.y+.53-.12*hover-1.22*pull;
+    const length=tip.y+.53-.12*hover-1.22*pull-.59*b;
     cord.scale.y=length;cord.position.copy(tip);cord.position.y-=length/2;
-    bob.position.copy(tip);bob.position.y-=length;
+    cord.rotation.z=.12*wave;
+    cord.position.x+=sin(cord.rotation.z)*length/2;
+    cord.position.y=tip.y-cos(cord.rotation.z)*length/2;
+    bob.position.copy(tip);bob.position.y-=cos(cord.rotation.z)*length;
+    bob.position.x+=sin(cord.rotation.z)*length;
     scaleProp(fish,1.34*pulse(99,108,132,144));
     fish.rotation.z=-.45+sin(i*.42)*.37;
   };
@@ -211,10 +240,10 @@ register('uke',c=>{
   for(const y of [-.09,0,.09])twig(uke,cream,[[-.97,y,.26],[.2,y,.26],[1.89,y,.23]],.013);
   for(let k=0;k<4;k++)ball(uke,gold,1.64+.22*(k%2),k<2?.25:-.25,.08,.085);
   const pick=ball(uke,pearl,-.72,0,.28,.12,.18,.055);
-  return ({i,hover,surprise,recover})=>{
+  return ({i,hover,surprise,recover,beat=0,wave=0})=>{
     uke.position.set(-.12,-.067,1.13);
-    uke.rotation.z=.21+.05*hover;
-    pick.position.y=.34*sin(i*.52)*(surprise+.63*recover)+.18*hover;
+    uke.rotation.z=.21+.05*hover+.18*wave;
+    pick.position.y=.34*sin(i*.52)*(surprise+.63*recover)+.18*hover-.49*beat;
   };
 });
 register('comic',c=>({...heldPose(c),open:.04,bow:.31*c.nod-.42*c.surprise,
@@ -236,9 +265,10 @@ register('comic',c=>({...heldPose(c),open:.04,bow:.31*c.nod-.42*c.surprise,
     box(page,pink,.48,.31,.03*s,.7,.11,.016);
     box(page,ink,.42,.11,.03*s,.57,.06,.016);
   }
-  return ({mid,pulse,rise})=>{
+  return ({mid,pulse,rise,a=0,b=0})=>{
     book.position.set(0,mid.y+.19,1.32);
-    const opening=pulse(15,35,170,193);
+    const opening=pulse(15,35,170,193)-.41*b;
+    book.rotation.x=.27*a-.14*b;
     covers.forEach((half,k)=>half.rotation.y=(k?1:-1)*(1.43-1.1*opening));
     const turn=rise(94,133);
     page.rotation.y=.38+turn*(pi-.76);
@@ -259,11 +289,11 @@ register('soap',c=>({...sidePose(c),left:.1,leftPitch:-.29,turn:-.29*c.nod,
   ball(bubble,pearl,-.38,.46,.78,.205,.11,.055).rotation.z=.49;
   ball(bubble,pink,.51,-.53,.69,.13,.066,.04);
   const drops=Array.from({length:7},()=>ball(p,aqua,0,0,0,.08));
-  return ({hands,rise,hover,pulse})=>{
+  return ({hands,rise,hover,pulse,b=0,second})=>{
     wand.position.copy(hands[0]);wand.position.z+=.59;
-    const t=pulse(104,135,140,148);
+    const t=pulse(104,135,140,148)+(second?.92:.42)*b;
     bubble.position.copy(wand.position).add(V(-.77*t,.89+.95*t,.32));
-    scaleProp(bubble,(.22+.085*hover+.51*rise(92,118))*(1-rise(132,135))+.22*rise(150,166));
+    scaleProp(bubble,(.22+.085*hover+(second?.41:.26)*b+.51*rise(92,118))*(1-rise(132,135))+.22*rise(150,166));
     drops.forEach((d,j)=>{
       const a=j*TAU/7,dist=.64+.32*rise(132,145);
       d.position.copy(bubble.position).add(V(cos(a)*dist,sin(a)*dist,0));
@@ -285,9 +315,9 @@ register('mill',c=>({...sidePose(c),roll:-.35*c.surprise+.12*c.recover,turn:-.67
     ball(folded,m,.19,.26,.07,.127,.32,.13).rotation.z=-.55;
   }
   ball(rotor,cream,0,0,.15,.143);
-  return ({hands,hover,surprise,rise})=>{
+  return ({hands,hover,surprise,recover,rise})=>{
     stick.position.copy(hands[0]);stick.position.x-=.105;stick.position.z+=.45;
-    stick.rotation.z=.34+.06*surprise;
+    stick.rotation.z=.34+.06*surprise-.13*recover;
     rotor.rotation.z=TAU*(rise(40,87)%1)+TAU*2*(rise(93,156)%1);
   };
 });
