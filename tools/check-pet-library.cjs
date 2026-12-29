@@ -68,7 +68,14 @@ const names = ["小蓝", "星环", "芽芽", "钟羽", "幼龙", "发条"];
     // This profile blocks DNS. Serve only the exact gallery icons from the
     // built library, leaving stale hashes and other requests visible as errors.
     const path = require("node:path");
-    const library = path.resolve("dist/CodexPets-v2.25");
+    const library = path.resolve("dist/CodexPets-v2.26");
+    const hashes = new Set(), boltHashes = new Set();
+    for (const entry of require(path.join(library,"library.json")).entries) {
+      for (const file of Object.values(require(path.join(library,entry.manifest)).assets)) {
+        hashes.add(file.sha256);
+        if (entry.kind === "shared" || entry.key === "codexrest/bolt") boltHashes.add(file.sha256);
+      }
+    }
     const {petSource} = await import("../../CodexRestHelp/extension/pet-online.js");
     for (const entry of require(path.join(library,"library.json")).entries) {
       if (entry.kind !== "pet") continue;
@@ -156,21 +163,24 @@ const names = ["小蓝", "星环", "芽芽", "钟羽", "幼龙", "发条"];
     );
     console.log("空库未注入，两个计时闹钟与轮询正常");
     await page.bringToFront();
-    await page
-      .locator("#folder")
-      .setInputFiles(process.cwd() + "/dist/CodexPets-v2.25");
-    await page.waitForSelector("#install:visible");
-    console.log(await page.locator("#status").innerText());
-    await page.locator("#install").click();
-    await page.waitForSelector("#installed button");
-    console.log(await page.locator("#status").innerText());
+    // Keep each install under the same 64 MiB batch limit as the UI.
+    for(const firstPair of [true,false]){
+      await page.locator("#folder").setInputFiles(library);
+      await page.waitForSelector("#install:visible");
+      await page.locator("#preview input").evaluateAll((boxes,firstPair)=>{
+        boxes.forEach((b,i)=>{ if((i<2)!==firstPair)b.click(); });
+      },firstPair);
+      await page.locator("#install").click();
+      await page.waitForSelector("#install",{state:"hidden"});
+      await page.waitForFunction(()=>!document.body.inert);
+    }
     const chooseFolder = page.waitForEvent("filechooser");
     await page
       .locator("#installed div")
       .filter({ hasText: "小蓝" })
       .getByText("重载素材")
       .click();
-    await (await chooseFolder).setFiles(process.cwd() + "/dist/CodexPets-v2.25");
+    await (await chooseFolder).setFiles(process.cwd() + "/dist/CodexPets-v2.26");
     await page.waitForSelector("#install:visible");
     assert.equal(await page.locator("#preview input").count(), 1);
     await page.locator("#install").click();
@@ -661,11 +671,11 @@ const names = ["小蓝", "星环", "芽芽", "钟羽", "幼龙", "发条"];
         db.close();
         return count;
       });
-    assert.equal(await countBlobs(), 101);
+    assert.equal(await countBlobs(), hashes.size);
     await use("云朵");
     for (const n of ["云朵", ...names.slice(1), "小蓝"]) {
       if (n === "小蓝") {
-        assert.equal(await countBlobs(), 40);
+        assert.equal(await countBlobs(), boltHashes.size);
         await use(n);
         await tab.bringToFront();
         await check("only bolt");
@@ -713,7 +723,7 @@ const names = ["小蓝", "星环", "芽芽", "钟羽", "幼龙", "发条"];
     await page.bringToFront();
     await page
       .locator("#folder")
-      .setInputFiles(process.cwd() + "/dist/CodexPets-v2.25");
+      .setInputFiles(process.cwd() + "/dist/CodexPets-v2.26");
     await page.waitForSelector("#install:visible");
     await page
       .locator("#preview input")
@@ -725,7 +735,7 @@ const names = ["小蓝", "星环", "芽芽", "钟羽", "幼龙", "发条"];
         document.querySelector("#pet-grid button[aria-pressed=true]")
           ?.textContent === "小蓝",
     );
-    assert.equal(await countBlobs(), 40);
+    assert.equal(await countBlobs(), boltHashes.size);
     await tab.bringToFront();
     await check("reinstalled bolt");
     const state = () =>

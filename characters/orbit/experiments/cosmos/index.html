@@ -1,0 +1,40 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星环 · 零重力试飞</title>
+<style>
+*{box-sizing:border-box}
+body{background:#080e1c;color:#eef6ff;font:15px system-ui;margin:0;padding:4vh 4vw}
+main{max-width:1170px;margin:auto}
+header,.tools,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header{margin-bottom:22px}h1{font-size:25px;margin:5px 0}small{color:#7fd6ff;letter-spacing:.19em}
+a{color:#acc8ed;text-decoration:none}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:24px}
+article{min-width:0}section{border-radius:22px;position:relative;background:radial-gradient(ellipse at 46% 63%,#1d365c,#101b36 56%,#0e1429);overflow:hidden}
+canvas{display:block;width:100%;aspect-ratio:1.8;position:relative;margin:auto}
+section.light{background:#f2f1e9}section.light i{display:none}
+i{position:absolute;border-radius:50%;background:white;pointer-events:none}
+nav{display:grid;gap:6px;align-content:start}
+button{font:inherit;background:transparent;color:inherit;border:1px solid #304060;border-radius:10px;padding:8px 12px;cursor:pointer}
+nav button{text-align:left;border-color:transparent;padding:14px 9px}
+button:hover{border-color:#86ccff}button[aria-pressed=true],#play{background:#a5ebff;color:#0b1b31}
+b{font:13px monospace;letter-spacing:.08em;opacity:.7;margin-right:13px}
+h2{font-size:21px;margin:16px 0 5px}p{color:#a9bddc;margin:0;line-height:1.65}
+input{margin:16px 0;width:100%;accent-color:#86dcff}
+footer{border-top:1px solid #26344d;margin-top:20px;padding-top:14px}
+#stamp{font:14px monospace;color:#97b8e6}
+@media(max-width:840px){.layout{grid-template-columns:1fr}nav{grid-template-columns:1fr 1fr}nav button{padding:9px 5px}button{font-size:13px}b{margin-right:6px}body{padding:16px 10px}}
+.reading{display:none}
+section.corner{aspect-ratio:1.8;min-height:240px;border-radius:8px;background:#fbfbfa;color:#343841}
+section.corner i{display:none}
+.corner .reading{display:block;padding:18px 5%;max-width:650px;line-height:1.85;font-size:15px}
+.corner canvas{position:absolute;right:24px;bottom:24px;width:64px;height:64px;object-fit:contain;pointer-events:none}
+.corner .reading h3{margin:0 0 8px}
+</style>
+<main><header><div><small>ORBIT　 /　 FLIGHT LAB　 02</small><h1>星环 · 零重力试飞</h1></div><a href="../harbor/index.html">回看初版 17 场 ↗</a></header>
+<div class="layout"><article><section><div class="reading"><h3>阅读示例 · 轨道与自转</h3>
+从地面望向月球，我们通常只能看到它的同一面。月球绕地球公转一周，也恰好绕自己的轴转一周。<br><br>
+想象自己绕着桌子走一圈，始终面朝桌子中央。回到原处时，你的身体也跟着转了一圈。<br><br>
+右下角按扩展默认大小显示，距右侧和底部各 24 像素。</div><canvas></canvas></section>
+<input type="range" min="0" max="240" value="0" aria-label="试飞时间">
+<div class="tools"><div><button id="play">暂停</button> <button id="again">重播</button> <button id="rate">1×</button></div><span id="stamp"></span><div><button id="auto" aria-pressed="true">连播</button> <button id="size">页角 64 px</button> <button id="day">浅色</button></div></div>
+<h2></h2><p></p></article><nav></nav></div><footer><p>空格暂停　·　左右键逐帧　·　拖动进度条查看变形过程</p><small>3D　 /　 08</small></footer></main>
+<script src="orbit.js"></script></html>

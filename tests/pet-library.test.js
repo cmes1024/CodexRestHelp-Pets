@@ -52,8 +52,11 @@ function motionSource(id,slot){
  return readFileSync("characters/"+id+"/pet-assets/"+(name?"bolt-parts/joint-"+name+".webp":slot));
 }
 test("小蓝正式图集全部匹配，云朵独立提供低帧率待机", async () => {
-  const blobs = await prepare(source, plans, decode);
-  assert.equal(blobs.size, 104);
+  await assert.rejects(prepare(source, plans, decode), /分批安装/);
+  const blobs = new Map();
+  for(const batch of [plans.slice(0,2),plans.slice(2)])
+    for(const [hash,blob] of await prepare(source,batch,decode)) blobs.set(hash,blob);
+  assert.equal(blobs.size, 120);
   for (const [slot, hash] of Object.entries(bolt.refs)) {
     if (
       slot.startsWith("activity:") ||
@@ -173,7 +176,7 @@ test("清单篡改、越界路径、同名冲突、图片损坏都应拒绝", as
     /重复/,
   );
   await assert.rejects(
-    prepare({ ...source, readAsset: () => new Blob(["x"]) }, plans, decode),
+    prepare({ ...source, readAsset: () => new Blob(["x"]) }, plans.slice(0,2), decode),
     /图片校验失败/,
   );
 });
@@ -346,7 +349,9 @@ test("自主活动可复用本包待机图集，拒绝越界分段", async () =>
 test("小蓝和星环的活动按素材定义持续，逆向起身，重复通知不重置，滚动次数有限", async () => {
   const { runInNewContext } = await import("node:vm");
   const orbit = localPets.find(p => p.id === "orbit");
-  assert.deepEqual(orbit.activities.map(a => a.id), ["rest", "observe"]);
+  assert.equal(orbit.activities.length,bolt.activities.length);
+  assert.equal(orbit.activities.length,18);
+  assert.equal(orbit.version,"2.2.0");
   for (const companion of [bolt, orbit]) for (const activity of companion.activities) {
     const initialDelay = companion === bolt ? 8000 : 15000;
     let time = 0,
@@ -394,12 +399,16 @@ test("小蓝和星环的活动按素材定义持续，逆向起身，重复通�
       actor.configure(pet);
       await next();
     }
-    if (companion === orbit) assert.ok(frames.some(([, i]) => i === 111));
+    if (companion === orbit) {
+      assert.ok(frames.some(([, i]) => i === 167));
+      assert.deepEqual(frames.slice(-40).map(([,i])=>i),Array.from({length:40},(_,i)=>168+i));
+      assert.ok(orbit.dialogue.openings[activity.id] || activity.id==="nap");
+    }
     assert.equal(starts, 1);
     assert.ok(done);
     assert.ok(time >= initialDelay + activity.seconds[0] * 1000);
     assert.ok(time < initialDelay + activity.seconds[0] * 1000 + 15000);
-    assert.deepEqual(frames[0], frames.at(-1));
+    if (companion === bolt) assert.deepEqual(frames[0], frames.at(-1));
     assert.equal(
       frames.filter(([s, i]) => s === "activity:rest" && i === 135).length,
       activity.id === "play" ? 1 : 0,
@@ -726,7 +735,11 @@ test("小蓝运动与饮食按动作独立解码，运动后喝水，消耗累�
   const extra = bolt.activities.filter(a => ids.includes(a.id));
   assert.equal(extra.length, 6);
   assert.equal(new Set(extra.map(a => a.loop.slot)).size, 6);
-  assert.ok(localPets.slice(1).every(p => ids.every(id=>!p.refs["activity:"+id])));
+  for (const p of localPets.slice(1)) {
+    const sharedNames=ids.filter(id=>p.refs["activity:"+id]);
+    assert.deepEqual(sharedNames,p.id==="orbit" ? ["toss"] : []);
+    for(const id of sharedNames) assert.notEqual(p.refs["activity:"+id],bolt.refs["activity:"+id]);
+  }
   for (const id of ids.slice(0,4)) {
     let time = 0, next, done = 0;
     const context = {
@@ -1123,9 +1136,15 @@ test("同一星期的四个本地时段有不同闲聊，每个时段只插入�
 
 test("台词随素材导入，画廊只分发能力标志，旧包和其他伙伴不会继承小蓝台词", () => {
   assert.deepEqual(bolt.dialogue, JSON.parse(readFileSync("characters/bolt/pet-assets/bolt-dialogue.json")));
-  assert.ok(localPets.slice(1).every(p => !p.dialogue));
+  assert.deepEqual(localPets.filter(p=>p.dialogue).map(p=>p.id),["bolt","orbit"]);
   const cards = catalog({localPets});
-  assert.deepEqual(cards.filter(p => p.hasDialogue).map(p => p.id), ["bolt"]);
+  assert.deepEqual(cards.filter(p => p.hasDialogue).map(p => p.id), ["bolt","orbit"]);
+  const orbit = localPets.find(p=>p.id==="orbit");
+  assert.deepEqual(cards.filter(p=>p.orbitLife).map(p=>p.id),["orbit"]);
+  for(const change of [{version:"2.0.0"},{clips:{}},{activities:[]},{refs:{}}]){
+    const [old]=catalog({localPets:[{...orbit,dialogue:undefined,...change}]});
+    assert.ok(!old.hasDialogue && !old.orbitLife);
+  }
   assert.ok(cards.every(p => !p.dialogue));
   const legacy = catalog({localPets: [{...bolt, dialogue:undefined}]})[0];
   assert.ok(!legacy.hasDialogue);
@@ -1558,4 +1577,62 @@ test("小蓝 2.24.2 仅恢复睡眠 Zzz，沿用对话进度和全部动作编�
   assert.equal(sleep.sha256,"2b7efd55ecc508dea200d676a5a95e1da3ea25e0e42b89f775f9bf0f2c8c3916");
   Object.assign(previous.assets["clip-sleep"],{sha256:sleep.sha256,bytes:sleep.bytes});
   assert.deepEqual(current,{...previous,version:"2.24.2"});
+});
+
+test("星环正式调度只在空闲后侧卧，翻身一次，醒来正向收尾，旧包仍可读取",async()=>{
+  const {runInNewContext}=await import("node:vm");
+  const pet=catalog({localPets}).find(p=>p.id==="orbit");
+  const env={setTimeout(fn,ms){next=()=>{time+=ms;return fn()};},clearTimeout(){next=null}};
+  let time=0,next;
+  const frames=[],events=[];
+  runInNewContext(readFileSync("../CodexRestHelp/extension/pet-behavior.js","utf8"),env);
+  const actor=env.createPetBehavior({ready:()=>true,room:()=>true,now:()=>time,random:()=>0,
+    load:async slot=>{assert.equal(slot,"activity:nap");return slot},
+    begin(){},finish(){},experience:e=>events.push(e),paint:(image,c,i)=>frames.push(i)});
+  actor.configure(pet);
+  time=181000;
+  await next();
+  for(let i=0;i<900;i++)await next();
+  assert.deepEqual(events,["asleep"]);
+  assert.equal(frames[0],0);
+  assert.equal(frames.filter(i=>i===167).length,1);
+  actor.signal("input");
+  for(let i=0;i<50&&actor.active;i++)await next();
+  assert.equal(frames.at(-1),207);
+  assert.deepEqual(events,["asleep","nap"]);
+  actor.configure(null);
+  {
+    const {library,manifests}=JSON.parse(readFileSync("releases/orbit/cd4a64084d93290aa8a476482ca1448c2ccca95ae79ecd2eff789763b294f4f7.json"));
+    const legacy=await inspect({list:()=>new Blob([JSON.stringify(library)]),readManifest:path=>new Blob([manifests[path]])});
+    const [old]=catalog({localPets:legacy.map(x=>x.pet)});
+    assert.ok(old.orbitLife && old.hasDialogue);
+    assert.deepEqual(old.activities.map(a=>a.id),["rest","observe"]);
+  }
+});
+
+test("星环正式卡片的十七项自由活动都能抽到，阅读和视频不抽倒立",async()=>{
+  const {runInNewContext}=await import("node:vm");
+  const pet=catalog({localPets}).find(p=>p.id==="orbit");
+  const code=readFileSync("../CodexRestHelp/extension/pet-behavior.js","utf8");
+  const free=pet.activities.filter(a=>a.id!=="nap");
+  const total=free.reduce((sum,a)=>sum+a.weight,0);
+  async function sample(pick,scene){
+    let next,slot;
+    const env={setTimeout(fn){next=fn},clearTimeout(){next=null}};
+    runInNewContext(code,env);
+    const actor=env.createPetBehavior({ready:()=>true,room:()=>true,now:()=>0,random:()=>pick,
+      context:()=>scene,load:async id=>{slot=id;return id},begin(){},finish(){},paint(){}});
+    actor.configure(pet);
+    await next();
+    actor.configure(null);
+    return slot;
+  }
+  let offset=0;
+  for(const a of free){
+    const pick=(offset+a.weight/2)/(total+10);
+    assert.equal(await sample(pick),a.loop.slot);
+    for(const scene of ["read","video"])
+      assert.notEqual(await sample(pick,scene),"activity:flip");
+    offset+=a.weight;
+  }
 });

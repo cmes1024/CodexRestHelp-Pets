@@ -1,0 +1,122 @@
+<!doctype html><html lang="zh"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星环 · 渡口夜航</title>
+<style>
+*{box-sizing:border-box}
+body{--bg:#101c30;--line:#334862;--hint:#9db7d2;background:var(--bg);color:#edf6ff;font:15px system-ui;margin:4vh auto;padding:0 20px;max-width:1000px}
+body.day{--bg:#faf7ef;--line:#c5d4de;--hint:#48617c;color:#182d44}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding-bottom:14px}
+small{letter-spacing:.17em;color:var(--hint)}h1{font-size:22px;margin:4px 0}
+main{display:grid;grid-template-columns:244px minmax(0,1fr);gap:30px;margin:22px auto}
+button,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:#60c6ef}button[aria-pressed=true],#play{background:#9be4fa;color:#10243c}
+nav{max-height:78vh;overflow:auto;padding-right:5px}
+nav button{text-align:left;display:block;width:100%;border-color:transparent;font-size:14px;padding:7px 8px}
+nav b{display:inline-block;width:26px;font:600 13px monospace;opacity:.72}
+article{text-align:center;align-self:center;min-width:0}h2{font-size:23px;margin:8px}
+section{position:relative;height:clamp(262px,40vh,450px);display:grid;place-items:center;overflow:hidden}
+#loading{position:absolute;opacity:.8}input{width:100%;accent-color:#50b7de;margin:14px 0}
+p{font-size:14px;color:var(--hint);margin:4px}
+footer{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
+@media(max-width:750px){main{display:flex;flex-direction:column-reverse;gap:15px}nav{max-height:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(211px,1fr))}body{padding:0 10px;margin:12px auto}button,select{font-size:13px;padding:7px}}
+</style>
+<header><div><small>ORBIT　 /　 17 场试映</small><h1>星环的渡口夜班</h1></div>
+<div class="row"><select id="mode" aria-label="播放范围"><option>完整动作</option><option>只看转折</option></select>
+<button id="auto" aria-pressed="true">连续播放</button></div></header>
+<main><nav></nav><article>
+<small id="count"></small><h2></h2>
+<section><p id="loading">正在加载试片…</p><canvas width="240" height="240"></canvas></section>
+<div class="row"><p id="phase"></p><p id="counter"></p></div>
+<input type="range" min="0" value="0" aria-label="播放进度">
+<div class="row"><button id="prev">上一场</button><button id="back">上一帧</button><button id="play">暂停</button><button id="nextFrame">下一帧</button><button id="next">下一场</button></div>
+<footer><p>原速试片 · 缩短静候</p><div class="row"><button id="flip" aria-pressed="false">镜像</button><button id="size">240 px</button><button id="theme">浅色</button></div></footer>
+</article></main>
+<script>
+const scores=/*scores*/;
+const ids=Object.keys(scores),buttons={};
+const $=s=>document.querySelector(s);
+const canvas=$('canvas'),ctx=canvas.getContext('2d'),slider=$('input');
+let active,sequence,index,elapsed,last,playing=true,mirror=false,continuous=true,ready=false;
+const sheet=new Image(),flight=new Image();
+flight.src=scores.explore.flight.file;
+const labels={enter:'入场',loop:'静候',try:'试探',gesture:'插曲',story:'转折',exit:'收场',route:'试航',look:'回望',out:'去程',home:'返航'};
+function timeline(score){
+  const [entry,loop,detail,story]=score.segments;
+  const short=$('#mode').selectedIndex===1;
+  if(score.flight){
+    const move=score.flight.segments[0];
+    return [entry,{...move,phase:'out'},loop,{...move,phase:'home'}];
+  }
+  const start=short?[]:[entry,loop,detail,loop];
+  return story.phase==='story'?[...start,story]:short?[story]:[...start,story,loop,{...entry,phase:'exit'}];
+}
+async function select(id){
+  active=id; ready=false;
+  $('#loading').hidden=false;canvas.style.visibility='hidden';
+  $('#phase').textContent=$('#counter').textContent='';
+  history.replaceState(null,'','#'+id);
+  for(const key of ids)buttons[key].setAttribute('aria-pressed',key===id);
+  const score=scores[id];
+  $('h2').textContent=score.title.slice(2);
+  $('#count').textContent=score.title[0]+'　/　'+String(ids.indexOf(id)+1).padStart(2,'0')+' of 17';
+  sequence=timeline(score).flatMap(s=>Array.from({length:s.end-s.start},(_,n)=>({
+    i:s.phase==='exit'?s.end-1-n:s.start+n,phase:s.phase,ms:1000/s.fps
+  })));
+  slider.max=sequence.length-1;
+  index=elapsed=0;
+  sheet.src=score.file;
+  try{
+    await sheet.decode();
+    if(score.flight)await flight.decode();
+    if(active!==id)return;
+    $('#loading').hidden=true;canvas.style.visibility='visible';
+    ready=true;last=performance.now();draw();
+  }catch(e){if(active===id){$('#loading').hidden=true;$('#phase').textContent='图集未能加载，请重新选择';}}
+}
+function draw(){
+  if(!ready)return;
+  const {i,phase}=sequence[index],isFlight=phase==='out'||phase==='home';
+  const u=isFlight?(1-Math.cos(Math.PI*i/39))/2:0;
+  const x=phase==='out'?u:phase==='look'?1:phase==='home'?1-u:0;
+  const distance=Math.min(240,Math.max(0,$('section').clientWidth-canvas.clientWidth-8));
+  const left=phase==='home'||(phase==='look'&&i>=52);
+  canvas.style.transform='translate('+(active==='explore'?(mirror?-1:1)*(x-.5)*distance:0)+'px,'+(-Math.sin(x*Math.PI)*14)+'px) scaleX('+(mirror!==left?-1:1)+')';
+  ctx.clearRect(0,0,240,240);
+  ctx.drawImage(isFlight?flight:sheet,i%8*240,Math.floor(i/8)*240,240,240,0,0,240,240);
+  slider.value=index;
+  $('#phase').textContent=labels[phase==='story'&&i>=165?'exit':phase]+'　·　'+Math.round(1000/sequence[index].ms)+' fps';
+  $('#counter').textContent=(isFlight?'飞行图集':'原帧')+'　'+i;
+}
+function advance(step){select(ids[(ids.indexOf(active)+step+ids.length)%ids.length]);}
+for(const id of ids){
+  const b=buttons[id]=document.createElement('button');
+  b.innerHTML='<b>'+scores[id].title[0]+'</b>'+scores[id].title.slice(2);
+  b.onclick=()=>select(id);$('nav').append(b);
+}
+select(ids.includes(location.hash.slice(1))?location.hash.slice(1):'explore');
+function tick(now){
+  if(playing&&!document.hidden&&ready){
+    elapsed+=Math.max(0,Math.min(150,now-last));
+    while(elapsed>=sequence[index].ms){
+      elapsed-=sequence[index].ms;
+      index=(index+1)%sequence.length;
+      if(!index&&continuous){advance(1);break;}
+      draw();
+    }
+  }
+  last=now;requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+function pause(value){playing=!value;$('#play').textContent=playing?'暂停':'播放';}
+function seek(n){pause(true);index=Math.min(sequence.length-1,Math.max(0,n));elapsed=0;draw();}
+$('#play').onclick=()=>pause(playing);
+slider.oninput=()=>seek(Number(slider.value));
+$('#prev').onclick=()=>advance(-1);$('#next').onclick=()=>advance(1);
+$('#back').onclick=()=>seek(index-1);$('#nextFrame').onclick=()=>seek(index+1);
+$('#mode').onchange=()=>select(active);
+$('#auto').onclick=()=>$('#auto').setAttribute('aria-pressed',continuous=!continuous);
+$('#flip').onclick=()=>{$('#flip').setAttribute('aria-pressed',mirror=!mirror);draw()};
+$('#size').onclick=()=>{const w={240:120,120:80,80:240}[canvas.clientWidth];canvas.style.width=w+'px';$('#size').textContent=w+' px';draw()};
+$('#theme').onclick=()=>$('#theme').textContent=document.body.classList.toggle('day')?'深色':'浅色';
+</script></html>

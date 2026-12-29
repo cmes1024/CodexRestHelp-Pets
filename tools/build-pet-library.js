@@ -1,3 +1,4 @@
+import { addOrbit } from "../characters/orbit/tools/orbit/activities.js";
 import { addActivities } from "../characters/bolt/tools/bolt/activities.js";
 // Reproducible offline library. No browser or third-party image libraries needed.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -11,8 +12,8 @@ import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { deflateSync, crc32 } from "node:zlib";
 
-const out = process.argv[2] || "dist/CodexPets-v2.25";
-const index = { schema: 1, libraryId: "codexrest", revision: 25, entries: [] };
+const out = process.argv[2] || "dist/CodexPets-v2.26";
+const index = { schema: 1, libraryId: "codexrest", revision: 26, entries: [] };
 const portraits = Object.assign({}, ...["owl","draco","tick"].map(id =>
   JSON.parse(readFileSync(join("characters",id,"pet-assets/portrait-sources.json"),"utf8"))));
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
@@ -22,7 +23,7 @@ function save(path, data) {
 }
 function pack(kind, key, name, group, build) {
   const version = key === "codexrest/bolt" ? "2.24.2" :
-    key === "codexrest/orbit" ? "2.1.0" :
+    key === "codexrest/orbit" ? "2.2.0" :
     Object.hasOwn(portraits,key.split("/")[1]) ? "2.0.1" : "2.0.0";
   const root =
     (kind === "pet" ? "pets/" : "shared/") +
@@ -113,22 +114,7 @@ for (const { id, name, group } of companions) {
       "images/poses.png",
       read(id + ".png"),
     );
-    if (id === "orbit") {
-      p.engineMin = "2.1.0";
-      p.activities = ["rest", "observe"].map(name => {
-        asset(name, "motion/" + name + ".webp",
-          read("pet-motion-orbit-" + name + ".webp"));
-        const part = (start, end, fps) => ({
-          asset: name, cell: [240, 240], columns: 8, frames: 112, start, end, fps,
-        });
-        return {
-          id: name, weight: 40, seconds: name === "rest" ? [45, 90] : [32, 60],
-          enter: [part(0, 32, 24)],
-          loop: part(32, 80, 12),
-          gestures: [{ every: name === "rest" ? [16, 32] : [7, 16], clip: part(80, 112, 20) }],
-        };
-      });
-    }
+    if (id === "orbit") addOrbit(p,asset,read);
     if (id === "bolt") {
       asset("clip-pickup","motion/pickup.webp",read("bolt-parts/joint-pickup.webp"));
       p.clips.pickup={asset:"clip-pickup",player:"pickup-v1"};
