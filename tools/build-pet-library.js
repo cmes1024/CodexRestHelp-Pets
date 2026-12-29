@@ -21,7 +21,7 @@ function save(path, data) {
   writeFileSync(join(out, path), data);
 }
 function pack(kind, key, name, group, build) {
-  const version = key === "codexrest/bolt" ? "2.24.1" :
+  const version = key === "codexrest/bolt" ? "2.24.2" :
     key === "codexrest/orbit" ? "2.1.0" :
     Object.hasOwn(portraits,key.split("/")[1]) ? "2.0.1" : "2.0.0";
   const root =

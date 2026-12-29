@@ -142,7 +142,9 @@ const out = path.resolve(__dirname, "../../pet-assets/bolt-parts");
       }, mode);
       fs.writeFileSync(
         path.join(out, "joint-" + mode + ".webp"),
-        Buffer.from(result.webp, "base64"),
+        mode === "sleep"
+          ? require("./sleep-marks.cjs")(Buffer.from(result.webp, "base64"))
+          : Buffer.from(result.webp, "base64"),
       );
       if (mode === "pickup")
         fs.writeFileSync(

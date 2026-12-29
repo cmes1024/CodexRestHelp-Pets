@@ -1221,7 +1221,7 @@ test("在线发布保留小蓝旧清单，全部伙伴的素材和行为定义�
   const allEntries = parseCatalog(full,petSource,onlinePets);
   assert.equal(allEntries.length,localPets.length);
   assert.deepEqual(data.packages[0],full.packages[0]);
-  assert.equal(entry.minPluginVersion, "1.45.9");
+  assert.equal(entry.minPluginVersion, "1.45.21");
   const {petInventory} = await import("../../CodexRestHelp/extension/pet-updates.js");
   const {legacyPetSource} = await import("../../CodexRestHelp/extension/pet-online.js");
   const legacy = {...bolt,online:{source:legacyPetSource,sha256:entry.sha256}};
@@ -1520,7 +1520,7 @@ test("小蓝 2.24 全套动作使用新关节，保持布局、动作时序、�
   const entry=old.library.entries[0];
   const {assets,version,...previous}=JSON.parse(old.manifests[entry.manifest]);
   const {assets:next,version:release,...current}=JSON.parse(bolt.manifests[0]);
-  assert.equal(release,"2.24.1");
+  assert.equal(release,"2.24.2");
   assert.equal(version,"2.23.0");
   assert.deepEqual(current,previous);
   assert.ok(sameDialogue(entry.sha256,bolt.assetRevision));
@@ -1536,11 +1536,26 @@ test("小蓝 2.24.1 仅替换叠眼的八张图集，保留动作配置和对话
   const old=JSON.parse(readFileSync("releases/bolt/4b917ccff465fe5f252a88b140f4e63d8f198891eea96352d3b5969595a547e3.json"));
   const entry=old.library.entries[0];
   const {assets,version,...previous}=JSON.parse(old.manifests[entry.manifest]);
-  const {assets:next,version:release,...current}=JSON.parse(bolt.manifests[0]);
+  const prior=JSON.parse(readFileSync("releases/bolt/fa4807d09834ab66f50348aed76dac7af80206966ea059e0de12acf5028be3f8.json"));
+  const {assets:next,version:release,...current}=JSON.parse(prior.manifests[prior.library.entries[0].manifest]);
   assert.equal(version,"2.24.0");
   assert.equal(release,"2.24.1");
   assert.deepEqual(current,previous);
   assert.ok(sameDialogue(entry.sha256,bolt.assetRevision));
   assert.deepEqual(Object.keys(next).filter(k=>next[k].sha256!==assets[k].sha256).sort(),
     ["dance","drink","eat","helper","kick","paw","swim","toss"]);
+});
+
+test("小蓝 2.24.2 仅恢复睡眠 Zzz，沿用对话进度和全部动作编排", async () => {
+  const {sameDialogue}=await import("../../CodexRestHelp/extension/pet-schema.js");
+  const old=JSON.parse(readFileSync("releases/bolt/fa4807d09834ab66f50348aed76dac7af80206966ea059e0de12acf5028be3f8.json"));
+  const entry=old.library.entries[0];
+  const previous=JSON.parse(old.manifests[entry.manifest]);
+  const current=JSON.parse(bolt.manifests[0]);
+  assert.equal(current.version,"2.24.2");
+  assert.ok(sameDialogue(entry.sha256,bolt.assetRevision));
+  const sleep=current.assets["clip-sleep"];
+  assert.equal(sleep.sha256,"2b7efd55ecc508dea200d676a5a95e1da3ea25e0e42b89f775f9bf0f2c8c3916");
+  Object.assign(previous.assets["clip-sleep"],{sha256:sleep.sha256,bytes:sleep.bytes});
+  assert.deepEqual(current,{...previous,version:"2.24.2"});
 });
