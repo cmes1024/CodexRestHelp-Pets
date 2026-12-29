@@ -351,7 +351,7 @@ test("小蓝和星环的活动按素材定义持续，逆向起身，重复通�
   const orbit = localPets.find(p => p.id === "orbit");
   assert.equal(orbit.activities.length,bolt.activities.length);
   assert.equal(orbit.activities.length,18);
-  assert.equal(orbit.version,"2.3.0");
+  assert.equal(orbit.version,"2.4.0");
   for (const companion of [bolt, orbit]) for (const activity of companion.activities) {
     const initialDelay = companion === bolt ? 8000 : 15000;
     let time = 0,
@@ -371,7 +371,7 @@ test("小蓝和星环的活动按素材定义持续，逆向起身，重复通�
     };
     runInNewContext(readFileSync("../CodexRestHelp/extension/pet-behavior.js", "utf8"), context);
     const pet = { ...companion, activities: [activity] };
-    const frames = [];
+    const frames = [], reactions = [];
     const actor = context.createPetBehavior({
       now: () => time,
       random: () => 0,
@@ -381,6 +381,7 @@ test("小蓝和星环的活动按素材定义持续，逆向起身，重复通�
         assert.ok(pet.refs[slot]);
         return slot;
       },
+      react(id) { reactions.push([id,frames.at(-1)[1]]); },
       begin() {
         starts++;
       },
@@ -400,14 +401,15 @@ test("小蓝和星环的活动按素材定义持续，逆向起身，重复通�
       await next();
     }
     if (companion === orbit) {
-      assert.ok(frames.some(([, i]) => i === 215));
-      assert.deepEqual(frames.filter(([,i])=>i===40 || i===88).slice(0,2).map(([,i])=>i),[88,40]);
-      assert.deepEqual(frames.slice(-40).map(([,i])=>i),Array.from({length:40},(_,i)=>216+i));
-      assert.ok(orbit.dialogue.openings[activity.id] || activity.id==="nap");
+      const count=activity.id==="bloom"?496:320;
+      assert.deepEqual(frames.map(([,i])=>i),Array.from({length:count},(_,i)=>i));
+      assert.deepEqual(reactions,activity.id==="nap"?[]:[[activity.id,activity.reaction]]);
+      for (const bank of [orbit.dialogue.openings,orbit.dialogue.musings])
+        assert.equal(bank[activity.id]?.length,activity.id==="nap"?undefined:2);
     }
     assert.equal(starts, 1);
     assert.ok(done);
-    assert.ok(time >= initialDelay + activity.seconds[0] * 1000);
+    assert.ok(time >= initialDelay + (activity.sequence && activity.id==="nap" ? 18500 : activity.seconds[0]*1000));
     assert.ok(time < initialDelay + activity.seconds[0] * 1000 + 15000);
     if (companion === bolt) assert.deepEqual(frames[0], frames.at(-1));
     assert.equal(
@@ -1596,11 +1598,21 @@ test("星环正式调度只在空闲后侧卧，翻身一次，醒来正向收�
   for(let i=0;i<900;i++)await next();
   assert.deepEqual(events,["asleep"]);
   assert.equal(frames[0],0);
-  assert.equal(frames.filter(i=>i===215).length,1);
+  assert.equal(frames.filter(i=>i===160).length,1);
   actor.signal("input");
-  for(let i=0;i<50&&actor.active;i++)await next();
-  assert.equal(frames.at(-1),255);
+  for(let i=0;i<90&&actor.active;i++)await next();
+  assert.equal(frames.at(-1),319);
   assert.deepEqual(events,["asleep","nap"]);
+  actor.configure(null);
+  frames.length=0;
+  actor.configure(pet);
+  time+=181000;
+  await next();
+  for(let i=0;i<40;i++)await next();
+  const last=frames.at(-1);
+  actor.signal("input");
+  for(let i=0;i<60&&actor.active;i++)await next();
+  assert.deepEqual(frames.slice(-last-1),Array.from({length:last+1},(_,i)=>last-i));
   actor.configure(null);
   {
     const {library,manifests}=JSON.parse(readFileSync("releases/orbit/cd4a64084d93290aa8a476482ca1448c2ccca95ae79ecd2eff789763b294f4f7.json"));

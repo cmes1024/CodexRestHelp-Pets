@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星环 · 失重花园</title>
+<style>
+body{font:16px system-ui;color:#f2f6ff;background:#101625;margin:0}
+main{width:min(92vw,660px);margin:6vh auto}
+h1{font-size:25px}small{color:#98b9df;letter-spacing:3px}
+section{background:#202c42;border-radius:16px;position:relative;height:310px;display:grid;place-items:center}
+section.light{background:#fff}
+img{position:absolute;bottom:12px;right:12px}
+input{width:100%;accent-color:#85dcfe;margin:22px 0}
+button{background:#253551;color:inherit;border:1px solid #425572;border-radius:10px;padding:9px 14px;margin:3px;font:inherit;cursor:pointer}
+button:hover{background:#365581}
+output{float:right;font-variant-numeric:tabular-nums}
+</style>
+<main>
+<small>ORBIT　/　无气泡试片</small><h1>失重花园</h1>
+<section><canvas width="240" height="240"></canvas><img width="64" height="64" alt="角落原尺寸"></section>
+<input aria-label="帧" type="range" min="0" max="495" value="0">
+<div><output></output><button id="play">暂停</button><button id="bg">深浅背景</button><button id="mini">只看角落</button></div>
+<p><button data-i="0">种花翻车</button><button data-i="128">蜜蜂认错花</button><button data-i="248">失重双人舞</button><button data-i="368">倒飞接种子</button></p>
+</main>
+<script>
+const select=q=>document.querySelector(q),range=select('input'),canvas=select('canvas'),ctx=canvas.getContext('2d');
+const images=Array.from({length:496},(_,i)=>{const img=new Image();img.src='../../dist/garden/'+i+'.png';return img});
+let frame=0,playing=true;
+function show(i){
+  frame=i;range.value=i;
+  select('output').value=(i/16).toFixed(1)+' / 31 s';
+  select('img').src=images[i].src;
+  ctx.clearRect(0,0,240,240);ctx.drawImage(images[i],0,0);
+}
+function toggle(on){playing=on;select('#play').textContent=on?'暂停':'继续'}
+select('#play').onclick=()=>toggle(!playing);
+select('#bg').onclick=()=>select('section').classList.toggle('light');
+select('#mini').onclick=e=>{canvas.hidden=!canvas.hidden;e.target.textContent=canvas.hidden?'同步放大':'只看角落'};
+range.oninput=()=>{toggle(false);show(+range.value)};
+document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{show(+b.dataset.i);toggle(true)});
+images[0].onload=()=>show(0);
+setInterval(()=>{if(playing&&images[(frame+1)%496].naturalWidth)show((frame+1)%496)},62.5);
+</script>
+</html>

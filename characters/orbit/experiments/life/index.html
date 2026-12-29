@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星环 · 轨道日常</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111721;color:#eaf2fa;font:15px/1.6 system-ui,sans-serif}
+main{width:min(94vw,960px);margin:4vh auto}
+small{color:#93cde9;letter-spacing:3px}h1{font-size:25px;font-weight:560;margin:6px 0 20px}
+article{display:grid;grid-template-columns:220px 1fr;gap:22px}
+nav{display:grid;gap:3px;max-height:590px;overflow:auto}
+button,select{border:1px solid transparent;border-radius:9px;font:inherit;color:inherit;background:#243044;padding:7px 13px;cursor:pointer}
+nav button{text-align:left;background:none}
+button:hover{border-color:#668ba4}
+button[aria-current=true]{background:#274356;color:#b3ebff}
+b{font-size:12px;opacity:.6;margin-right:14px;font-weight:400}
+section{background:#243141;height:360px;border-radius:18px;position:relative;display:grid;place-items:center}
+section.light{background:#f4f3ef}
+#mini{position:absolute;width:64px;height:64px;bottom:8px;right:8px}
+h2{font-size:19px;margin:14px 0 0}p{color:#b4c3d4;margin:6px 0 14px}
+input{width:100%;margin:18px 0;accent-color:#9de0fc}
+output{float:right;font-variant-numeric:tabular-nums;font-size:14px;color:#b4c3d4}
+div{min-width:0}
+footer{display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:710px){article{display:flex;flex-direction:column-reverse;gap:16px}nav{grid-template-columns:1fr 1fr;max-height:none}section{height:296px}nav button{font-size:14px;padding:6px}main{margin:14px auto}}
+</style>
+<main>
+<small>ORBIT　 /　 18 SHORTS</small>
+<h1>星环的轨道日常</h1>
+<article>
+<nav></nav>
+<div>
+<section><canvas width="240" height="240"></canvas><canvas id="mini" width="128" height="128"></canvas></section>
+<h2><output></output><span></span></h2>
+<p></p>
+<input type="range" min="0" max="319" value="0" aria-label="逐帧查看">
+<footer><button id="play">暂停</button><button id="next">下一段</button><button id="mode">顺序播放</button><button id="bg">切换背景</button><button id="size">只看角落</button></footer>
+</div>
+</article>
+</main>
+<script>
+const list=[
+ ['pancake','三次颠锅','先小试一下，再移锅接饼。第三次翻了两圈才落稳。'],
+ ['fish','小鱼拔河','浮漂轻点两下，鱼竿猛地一沉。小鱼跃出水面，又溜回水里。'],
+ ['glove','手套出走','左手自己飞了出去。星环先躲开它，再找准位置把它接回来。'],
+ ['butterfly','两位小乘客','蝴蝶从一只手飞到另一只，最后挑中了头盔当停机坪。'],
+ ['lotus','荷叶躲雨','逆风扶稳叶柄，倾斜叶面，把攒起来的水珠倒掉。'],
+ ['biscuit','星星饼干','一开盖，饼干就飘跑了。追上吃一口，碎屑也跟着逃了。'],
+ ['tea','珍珠失重','吸管堵住了。摇一摇，三颗珍珠接连蹦出，赶紧挪杯子去接。'],
+ ['comic','书里的纸飞机','书页飞出，折成一架小飞机。低头让它掠过，再把它收回书里。'],
+ ['soap','泡泡头盔','泡泡罩住头盔，把星环带了起来。泡泡一破，赶紧点火。'],
+ ['mill','风车试飞','用风车借力升空，迎风失速，再打开推进器逆风滑翔。'],
+ ['hat','帽檐挡风','把腰环提到头顶。一阵风卷过，帽檐滑落，只好把它顶回去。'],
+ ['solar','追着光充电','展开双翼追光，左翼意外收起，调整姿态后再升空。'],
+ ['toss','轨道杂耍','依次放飞三颗轨道球，左右交叉抛接，再逐颗归位。'],
+ ['flip','双环飞行','在两个标记环之间变向，倒悬、翻身，最后刹车回正。'],
+ ['uke','小琴独奏','低头拨弦，侧身拉高琴头，再向空荡荡的小舞台鞠个躬。'],
+ ['phones','耳机舞步','跟着节拍左右摆荡，升空转身，落下时摆好结束姿势。'],
+ ['nap','靠枕小睡','放低推力侧卧，睡到一半翻身，醒来后缓缓起飞。'],
+ ['garden','失重花园','播种、浇水、躲蜜蜂，再和小花绕飞一圈，倒着接住伞种。']
+];
+const $=q=>document.querySelector(q),range=$('input'),big=$('canvas'),mini=$('#mini');
+const ctx=big.getContext('2d'),corner=mini.getContext('2d');
+const buttons=list.map(([id,name],j)=>{
+ const b=document.createElement('button');
+ b.innerHTML='<b>'+String(j+1).padStart(2,'0')+'</b>'+name;
+ b.onclick=()=>load(j);
+ $('nav').append(b);return b;
+});
+let current=-1,seq=0,playing=true,loop=false,elapsed=0,last=0,sheet=null,frame=-1;
+const images=new Map();
+function draw(i){
+ const garden=list[current][0]==='garden';
+ const img=garden?images.get(i):sheet;
+ if(!img?.naturalWidth)return;
+ const f=garden?0:i;
+ ctx.clearRect(0,0,240,240);
+ ctx.drawImage(img,f%10*240,Math.floor(f/10)*240,240,240,0,0,240,240);
+ corner.clearRect(0,0,128,128);corner.drawImage(big,0,0,128,128);
+ frame=i;range.value=i;
+ $('output').value=(i/16).toFixed(1)+' / '+((+range.max+1)/16)+' s';
+}
+function play(v){playing=v;$('#play').textContent=v?'暂停':'继续';last=0}
+async function load(j){
+ const token=++seq;
+ current=j;play(false);sheet=null;images.clear();frame=-1;elapsed=0;
+ const [id,title,desc]=list[j];
+ buttons.forEach((b,i)=>b.setAttribute('aria-current',i===j));
+ $('span').textContent=title;$('p').textContent=desc;
+ $('output').value='载入中';range.max=id==='garden'?495:319;range.value=0;
+ try{
+   if(id==='garden'){
+     for(let i=0;i<=495;i++){
+       const img=new Image();img.src='../../dist/garden/'+i+'.png';images.set(i,img);
+     }
+     await images.get(0).decode();
+   }else{
+     const img=new Image();img.src='../../dist/life/'+id+'.webp';
+     await img.decode();if(token!==seq)return;sheet=img;
+   }
+   if(token===seq){draw(0);play(true)}
+ }catch{if(token===seq)$('output').value='需要先渲染这段试片'}
+}
+function tick(now){
+ if(playing){
+   if(last)elapsed+=Math.min(100,now-last);
+   last=now;
+   const i=Math.floor(elapsed*.016);
+   if(i>+range.max){
+     if(loop){elapsed=0;draw(0)}else load((current+1)%list.length);
+   }else if(frame!==i)draw(i);
+ }
+ requestAnimationFrame(tick);
+}
+range.oninput=()=>{play(false);elapsed=+range.value*62.5;draw(+range.value)};
+$('#play').onclick=()=>play(!playing);
+$('#next').onclick=()=>load((current+1)%list.length);
+$('#bg').onclick=()=>$('section').classList.toggle('light');
+$('#size').onclick=e=>{big.hidden=!big.hidden;e.target.textContent=big.hidden?'同步放大':'只看角落'};
+$('#mode').onclick=e=>{loop=!loop;e.target.textContent=loop?'单段循环':'顺序播放'};
+load(0);requestAnimationFrame(tick);
+</script>
+</html>

@@ -1,4 +1,4 @@
-# 星环 ｜ 独立制作目录 · 2.3.0
+# 星环 ｜ 独立制作目录 · 2.4.0
 
 **给绘制 AI**　只使用本目录。先读 [角色稿](role.md)、[逐帧入口](frames/README.md)、[生活线](life.md) 和 [共同场景](repertoire.md)。指定场次按入口找同名表，未指定先校准移动，再按 [A 场](frames/crossing.tsv) 试画，之后按角色稿优先顺序制作。按每行画透明母版，交付静态 WebP、帧表及原速预览。新图放 output/，不要覆盖原图。候选设计尚未全部实装。
 
@@ -55,3 +55,9 @@
 [2.2.0 审核记录](review-2.2.md) 保留供对照。2.3.0 的 [调度和台词](tools/orbit/activities.js) 每项使用两个独立的 4 秒动作，随机选择起始段，之后交替。仓库根目录执行 `npm run pets:build` 可直接用已有 WebP 构建开发库。运行 npm run pets:characters 按当前清单还原 pet.json 和 asset-map.json。不要覆盖旧版描述或哈希资源。
 
 重画时，在本目录执行 `npm run corner`、`node tools/orbit/encode.cjs`，再从素材仓库根目录执行 `npm run pets:dedupe` 与 `npm run pets:build`。校对新摘要和预览信息后，在本目录执行 `node tools/orbit/preview.cjs` 和 `node experiments/corner/proof.cjs --library`。打开 dist/corner-motion/library.html 快速审片，dist/corner-motion/everyday.webp 只看两段持续动作。预览压缩了等待时间，正式库按活动表控制等待与随机插曲。
+
+## 轨道日常 2.4.0
+
+正式库使用 [17 段日常](experiments/life/stories.js) 和 [失重花园](experiments/garden/story.js)。普通活动共 320 帧，花园共 496 帧。每段只加载一张图集，按进入、主体、收尾顺播。小睡只往返播放侧卧呼吸，输入时醒来。[活动表](tools/orbit/activities.js) 为每项清醒活动配置两句开场和两句按帧触发的回应。
+
+从素材仓库根目录运行 `npm run pets:prepare`。需要重绘时，在本目录安装开发依赖，使用 Chrome、cwebp 和 img2webp，依次执行 `node experiments/garden/render.cjs`、`node experiments/life/render.cjs` 和 `node experiments/life/review.cjs`。用浏览器打开 experiments/life/index.html 审片。执行 `node experiments/life/encode.cjs` 从无损母版编码 144 像素单帧，再在仓库根目录运行 `npm run pets:dedupe`。旧版 corner 工具仅供查看历史版本。
