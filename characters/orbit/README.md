@@ -1,4 +1,4 @@
-# 星环 ｜ 独立制作目录 · 2.4.0
+# 星环 ｜ 独立制作目录 · 2.4.1
 
 **给绘制 AI**　只使用本目录。先读 [角色稿](role.md)、[逐帧入口](frames/README.md)、[生活线](life.md) 和 [共同场景](repertoire.md)。指定场次按入口找同名表，未指定先校准移动，再按 [A 场](frames/crossing.tsv) 试画，之后按角色稿优先顺序制作。按每行画透明母版，交付静态 WebP、帧表及原速预览。新图放 output/，不要覆盖原图。候选设计尚未全部实装。
 
@@ -60,4 +60,4 @@
 
 正式库使用 [17 段日常](experiments/life/stories.js) 和 [失重花园](experiments/garden/story.js)。普通活动共 320 帧，花园共 496 帧。每段只加载一张图集，按进入、主体、收尾顺播。小睡只往返播放侧卧呼吸，输入时醒来。[活动表](tools/orbit/activities.js) 为每项清醒活动配置两句开场和两句按帧触发的回应。
 
-从素材仓库根目录运行 `npm run pets:prepare`。需要重绘时，在本目录安装开发依赖，使用 Chrome、cwebp 和 img2webp，依次执行 `node experiments/garden/render.cjs`、`node experiments/life/render.cjs` 和 `node experiments/life/review.cjs`。用浏览器打开 experiments/life/index.html 审片。执行 `node experiments/life/encode.cjs` 从无损母版编码 144 像素单帧，再在仓库根目录运行 `npm run pets:dedupe`。旧版 corner 工具仅供查看历史版本。
+从素材仓库根目录运行 `npm run pets:prepare`。需要重绘时，在本目录安装开发依赖，使用 Chrome、cwebp 和 img2webp，依次执行 `node experiments/garden/render.cjs`、`node experiments/life/render.cjs` 和 `node experiments/life/review.cjs`。用浏览器打开 experiments/life/index.html 审片。执行 `node experiments/life/encode.cjs` 从无损母版编码 112 像素 WebP Q90 单帧，再在仓库根目录运行 `npm run pets:dedupe`。旧版 corner 工具仅供查看历史版本。

@@ -351,7 +351,7 @@ test("小蓝和星环的活动按素材定义持续，逆向起身，重复通�
   const orbit = localPets.find(p => p.id === "orbit");
   assert.equal(orbit.activities.length,bolt.activities.length);
   assert.equal(orbit.activities.length,18);
-  assert.equal(orbit.version,"2.4.0");
+  assert.equal(orbit.version,"2.4.1");
   for (const companion of [bolt, orbit]) for (const activity of companion.activities) {
     const initialDelay = companion === bolt ? 8000 : 15000;
     let time = 0,
@@ -1648,4 +1648,33 @@ test("星环正式卡片的十七项自由活动都能抽到，阅读和视频�
       assert.notEqual(await sample(pick,scene),"activity:flip");
     offset+=a.weight;
   }
+});
+
+test("星环 2.4.1 只缩小 18 张活动图集，保留时序、气泡和台词进度",async()=>{
+  const {sameDialogue}=await import("../../CodexRestHelp/extension/pet-schema.js");
+  const prior=JSON.parse(readFileSync("releases/orbit/97e25aa20632cae9fe2d8e21f66a50acc8cb199260a884395c0fdecd4b6f9861.json"));
+  const entry=prior.library.entries[0];
+  const old=JSON.parse(prior.manifests[entry.manifest]);
+  const orbit=localPets.find(p=>p.id==="orbit");
+  const current=JSON.parse(orbit.manifests[0]);
+  assert.equal(old.version,"2.4.0");
+  assert.equal(current.version,"2.4.1");
+  assert.ok(sameDialogue(entry.sha256,orbit.assetRevision));
+  assert.ok(!sameDialogue(orbit.assetRevision,bolt.assetRevision));
+  old.version=current.version;
+  let frames=0;
+  for(const a of old.activities){
+    const before=old.assets[a.id],after=current.assets[a.id];
+    assert.equal(after.path,before.path);
+    assert.notEqual(after.sha256,before.sha256);
+    assert.ok(after.bytes<before.bytes);
+    old.assets[a.id]=after;
+    frames+=a.loop.frames;
+    for(const c of [...a.enter,a.loop,a.exit]){
+      assert.deepEqual(c.cell,[144,144]);
+      c.cell=[112,112];
+    }
+  }
+  assert.equal(frames,5936);
+  assert.deepEqual(current,old);
 });

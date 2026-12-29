@@ -42,7 +42,7 @@ export function addOrbit(p,asset,read) {
     asset(id,'motion/'+id+'.webp',read('pet-motion-orbit-life-'+id+'.webp'));
     const garden=id==="bloom",sleep=id==="nap";
     const frames=garden?496:320, columns=garden?16:10;
-    const part=(start,end,fps=16)=>({asset:id,cell:[144,144],columns,frames,start,end,fps});
+    const part=(start,end,fps=16)=>({asset:id,cell:[112,112],columns,frames,start,end,fps});
     const first=sleep?208:garden?176:96, last=sleep?240:garden?352:224;
     const duration=frames/16;
     return {id,weight,seconds:[duration,duration],enter:[part(0,first,sleep?18:16)],

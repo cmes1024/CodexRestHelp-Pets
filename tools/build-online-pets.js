@@ -32,7 +32,7 @@ async function build() {
     const library = {schema:1,entries};
     const bytes = Buffer.from(JSON.stringify({library,manifests})+"\n");
     const sha256 = await digest(bytes);
-    const item = {id,name:pet.name,version:pet.version,minPluginVersion:pet.key===boltID ? "1.45.21" : pet.key==="codexrest/orbit" && pet.version==="2.4.0" ? "1.45.26" : pet.version==="2.0.1" ? "1.31.1" : "1.31.0",
+    const item = {id,name:pet.name,version:pet.version,minPluginVersion:pet.key===boltID ? "1.45.21" : pet.key==="codexrest/orbit" && pet.version==="2.4.1" ? "1.45.27" : pet.version==="2.0.1" ? "1.31.1" : "1.31.0",
       url:descriptorPath(sha256),sha256,size:bytes.length,assetBytes:entries.reduce((sum,e)=>sum+e.bytes,0)};
     const catalog = {schemaVersion:1,kind:"pets",packages:[item]};
     const [entry] = parseCatalog(catalog,petSource,onlinePets);
