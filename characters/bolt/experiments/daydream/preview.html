@@ -1,0 +1,29 @@
+<!doctype html><html lang="zh"><meta charset="UTF-8"><title>小蓝 · 走神试片</title>
+<style>
+body{background:#10171c;color:#ebf4fc;text-align:center;font:16px system-ui;margin:10vh auto}
+canvas{display:block;margin:auto}button{font:inherit;color:inherit;background:#213442;border:1px solid #496075;border-radius:10px;margin:5px;padding:8px 15px;cursor:pointer}
+button[aria-pressed=true]{background:#19548d}p{color:#a7becd}
+</style>
+<h2>小蓝 · 走神试片</h2><canvas width="240" height="240"></canvas>
+<p>每秒 24 帧 · 三段连播约 8 秒</p>
+<nav><button aria-pressed="true">连播</button><button>追视</button><button>伸手接</button><button>看靴子</button></nav>
+<script>
+const ctx=document.querySelector("canvas").getContext("2d"), sheet=new Image();
+let start, mode=0;
+const buttons=[...document.querySelectorAll("button")];
+buttons.forEach((b,i)=>b.onclick=()=>{
+  mode=i;start=undefined;
+  buttons.forEach((el,j)=>el.setAttribute("aria-pressed",i===j));
+});
+function draw(now){
+  start??=now;
+  const frame=Math.floor((now-start)*24/1000);
+  const i=mode ? (mode-1)*64+frame%64 : frame%192;
+  ctx.clearRect(0,0,240,240);
+  ctx.drawImage(sheet,i%8*240,Math.floor(i/8)*240,240,240,0,0,240,240);
+  requestAnimationFrame(draw);
+}
+sheet.onerror=()=>document.querySelector("p").textContent="缺少试片图集。请按小蓝 README 的步骤生成后刷新。";
+sheet.onload=()=>requestAnimationFrame(draw);
+sheet.src="../../dist/daydream.webp";
+</script></html>

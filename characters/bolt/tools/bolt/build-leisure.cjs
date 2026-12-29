@@ -3,7 +3,8 @@ const fs = require("node:fs"),
   path = require("node:path"),
   { chromium } = require("playwright");
 const layout=require("./atlas-parts.json");
-const clips = {
+const daydream = process.argv.includes("--daydream");
+const clips = daydream ? { daydream: { follow: 64, reach: 64, boots: 64 } } : {
   micro: { wipe: 64, tune: 64 },
   incident: { slip: 64, jolt: 64 },
   service: { tools: 24, repair: 40, connect: 24, charge: 40 },
@@ -39,6 +40,7 @@ const clips = {
       "leisure.js",
     ])
       await p.addScriptTag({ path: path.resolve(__dirname, file) });
+    if (daydream) await p.addScriptTag({ path: path.resolve(__dirname, "../../experiments/daydream/pose.js") });
     for (const [activity, parts] of Object.entries(clips)) {
       if (process.argv.includes("--micro") && !["micro","incident"].includes(activity)) continue;
       if (process.argv.includes("--service") && activity !== "service") continue;
@@ -112,13 +114,13 @@ const clips = {
             preview: sample.toDataURL().split(",")[1],
           };
         },
-        { activity, parts, split: !!layout[activity] },
+        { activity, parts, split: daydream || !!layout[activity] },
       );
       const file = "bolt-" + activity;
       if (tips.length) fs.writeFileSync(path.resolve(__dirname,"../../pet-assets/bolt-paw.json"),JSON.stringify(tips));
       fs.mkdirSync("dist",{recursive:true});
       fs.writeFileSync(
-        path.resolve(__dirname, layout[activity] ? "../../dist/"+file+".png.source" : "../../pet-assets/"+file+".webp"),
+        path.resolve(__dirname, daydream || layout[activity] ? "../../dist/"+file+".png.source" : "../../pet-assets/"+file+".webp"),
         Buffer.from(data, "base64"),
       );
       fs.mkdirSync("dist", { recursive: true });

@@ -21,3 +21,9 @@
 另外可依次运行 npm run leisure、npm run explore 和 npm run joints，分别生成活动分片、探索、关节与拾取素材。以 tools/bolt/atlas-parts.json 为分片依据。
 
 交回改过的源文件、透明母版、WebP 图集、帧表和原速预览，注明修改内容和未验证项。无需发布、改插件或发送 node_modules。避免带入个人数据。
+
+## 走神试片（未发布）
+
+首次检出后在 Pets 仓库根目录执行 `npm run pets:characters -- bolt`，补齐制作工具和 `pet.json`。按上面的环境要求在本目录安装依赖，执行 `npm run daydream`，再打开 [原速预览](experiments/daydream/preview.html)。
+
+追视、伸手接和看靴子各 64 帧，每秒 24 帧。预览按顺序连播，可单独循环。三段均从坐姿第 30 帧进入并回到同一支撑姿势。`dist/daydream.json` 是试验用的活动配置片段，引用本次图集及现有坐姿和惊醒素材。生成文件只存放在本地 dist，不改发布清单。

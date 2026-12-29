@@ -3,6 +3,7 @@
   "type": "module",
   "scripts": {
     "render": "node tools/bolt/build.cjs",
+    "daydream": "node tools/bolt/build-leisure.cjs --daydream && node experiments/daydream/export.cjs",
     "leisure": "node tools/bolt/build-leisure.cjs && node tools/bolt/split-atlases.cjs",
     "explore": "node experiments/bolt-quote/render.cjs && node experiments/bolt-quote/low.cjs",
     "joints": "node experiments/bolt-tug/release.cjs"

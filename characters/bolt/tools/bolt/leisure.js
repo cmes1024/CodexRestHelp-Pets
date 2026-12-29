@@ -798,6 +798,7 @@
     else if (activity === "service") service(kind,t);
     else if (activity === "helper") helper(kind,t);
     else if (activity === "paw") paw(kind,t);
+    else if (activity === "daydream") daydreamPose(kind, t, pulse, gaze);
     else if (activity === "life") life(kind, t);
     else if (activity === "stand") standing(kind, t);
     else if (activity === "read") reading(kind, t);
