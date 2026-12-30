@@ -1,5 +1,5 @@
 import { drawCue, drawLine as pickLine } from "../../CodexRestHelp/extension/pet-dialogue.js";
-import { validateDialogue } from "../../CodexRestHelp/extension/pet-schema.js";
+import { sameDialogue, validateDialogue } from "../../CodexRestHelp/extension/pet-schema.js";
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { execFileSync } from "node:child_process";
@@ -354,7 +354,11 @@ test("小蓝、星环和芽芽的活动按素材定义持续，逆向起身，�
   assert.equal(orbit.version,"2.4.1");
   const sprout = localPets.find(p => p.id === "sprout");
   assert.equal(sprout.activities.length,18);
-  assert.equal(sprout.version,"2.2.0");
+  assert.equal(sprout.version,"2.2.1");
+  const lines = [...Object.values(sprout.dialogue.openings), ...Object.values(sprout.dialogue.musings)].flat();
+  assert.equal(lines.length,592);
+  assert.equal(new Set(lines).size,592);
+  assert.equal(sprout.dialogue.musings.idle.length,16);
   assert.deepEqual(sprout.standing.map(c=>[c.slot,c.frames,c.fps]), [
     ["activity:visit",192,24], ["activity:rest",144,24]
   ]);
@@ -418,8 +422,8 @@ test("小蓝、星环和芽芽的活动按素材定义持续，逆向起身，�
       assert.equal(sprout.dialogue.openings[id].length,8);
       const state={};
       for(let cue=1;cue<=3;cue++){
-        const lines=Array.from({length:4},()=>drawCue(sprout.dialogue,id,cue,state));
-        assert.deepEqual(new Set(lines),new Set(sprout.dialogue.musings[id].slice(cue*4-4,cue*4)));
+        const lines=Array.from({length:8},()=>drawCue(sprout.dialogue,id,cue,state));
+        assert.deepEqual(new Set(lines),new Set(sprout.dialogue.musings[id].slice(cue*8-8,cue*8)));
       }
     }
     if (companion === orbit) {
@@ -1702,4 +1706,28 @@ test("星环 2.4.1 只缩小 18 张活动图集，保留时序、气泡和台词
   }
   assert.equal(frames,5936);
   assert.deepEqual(current,old);
+});
+
+test("芽芽新旧台词按节点抽取，升级保留已说过的句子，回退时不串场", () => {
+  const old = JSON.parse(readFileSync("releases/sprout/78fee6a0c4168225b6c1f4e31f6adafa3944af5e592d9415ae279e4d960b859d.json"));
+  const prior = JSON.parse(old.manifests[old.library.entries[0].manifest]);
+  const current = localPets.find(p => p.id === "sprout");
+  assert.ok(sameDialogue(old.library.entries[0].sha256, current.assetRevision));
+  assert.deepEqual(current.dialogue.musings.idle.slice(0,4), prior.dialogue.musings.idle);
+  const partial = {"during.idle": {used:[0,6,7,8], recent:[6,7,8]}};
+  const remaining = Array.from({length:3}, () => pickLine(prior.dialogue, "idle", false, partial, new Date(), () => 0));
+  assert.deepEqual(remaining, prior.dialogue.musings.idle.slice(1));
+  for (const [id, bank] of Object.entries(prior.dialogue.musings)) {
+    if (id === "idle") continue;
+    assert.deepEqual(current.dialogue.openings[id], prior.dialogue.openings[id]);
+    for (let cue = 1; cue <= 3; cue++) {
+      const state = {};
+      const read = dialogue => Array.from({length:4}, () => drawCue(dialogue, id, cue, state));
+      const original = bank.slice(4 * (cue - 1), 4 * cue);
+      assert.deepEqual(new Set(read(prior.dialogue)), new Set(original));
+      const added = read(current.dialogue);
+      assert.equal(new Set([...original, ...added]).size, 8);
+      assert.deepEqual(new Set(read(prior.dialogue)), new Set(original));
+    }
+  }
 });
