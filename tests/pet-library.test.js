@@ -54,9 +54,9 @@ function motionSource(id,slot){
 test("小蓝正式图集全部匹配，云朵独立提供低帧率待机", async () => {
   await assert.rejects(prepare(source, plans, decode), /分批安装/);
   const blobs = new Map();
-  for(const batch of [plans.slice(0,2),plans.slice(2)])
+  for(const batch of [plans.slice(0,2),plans.slice(2,3),plans.slice(3)])
     for(const [hash,blob] of await prepare(source,batch,decode)) blobs.set(hash,blob);
-  assert.equal(blobs.size, 140);
+  assert.equal(blobs.size, 181);
   for (const [slot, hash] of Object.entries(bolt.refs)) {
     if (
       slot.startsWith("activity:") ||
@@ -209,7 +209,7 @@ test("全部外置伙伴保留 ID、动作顺序、原图字节及固定与每�
         "pet-motion-" + p.id + "-" + (n === -1 ? action : n) + ".webp";
       assert.equal(
         p.refs[slot],
-        await digest(new Blob([p.id === "sprout" ? readFileSync("characters/sprout/pet-assets/carved/" + action + ".webp") : motionSource(p.id,slot)])),
+        await digest(new Blob([p.id === "sprout" ? readFileSync("characters/sprout/pet-assets/" + (action === "greet" ? "hd/" : "carved/") + action + ".webp") : motionSource(p.id,slot)])),
       );
       if (n >= 0) assert.equal(p.clips[n].slot, slot);
       sheets++;
@@ -354,11 +354,12 @@ test("小蓝、星环和芽芽的活动按素材定义持续，逆向起身，�
   assert.equal(orbit.version,"2.4.1");
   const sprout = localPets.find(p => p.id === "sprout");
   assert.equal(sprout.activities.length,18);
-  assert.equal(sprout.version,"2.2.1");
+  assert.equal(sprout.version,"2.3.0");
   const lines = [...Object.values(sprout.dialogue.openings), ...Object.values(sprout.dialogue.musings)].flat();
-  assert.equal(lines.length,592);
-  assert.equal(new Set(lines).size,592);
+  assert.equal(lines.length,600);
+  assert.equal(new Set(lines).size,600);
   assert.equal(sprout.dialogue.musings.idle.length,16);
+  assert.ok(sprout.standing.every(c=>c.w===224 && c.h===224));
   assert.deepEqual(sprout.standing.map(c=>[c.slot,c.frames,c.fps]), [
     ["activity:visit",192,24], ["activity:rest",144,24]
   ]);
@@ -415,7 +416,13 @@ test("小蓝、星环和芽芽的活动按素材定义持续，逆向起身，�
       assert.deepEqual(frames.map(([,i])=>i),Array.from({length:loop.frames},(_,i)=>i));
       const extra=["siesta","turnip","jam"].includes(id);
       assert.equal(loop.frames,extra ? 496 : 256);
-      assert.equal(loop.w,extra ? 168 : 192);
+      assert.equal(loop.w,extra ? 336 : 384);
+      assert.equal(loop.density,2);
+      for (const [slot, frame] of frames) {
+        const sheet = loop.sheets.find(s => frame >= s.start && frame < s.end);
+        assert.equal(slot, sheet.slot);
+        assert.ok(pet.refs[slot]);
+      }
       assert.equal(loop.h,loop.w);
       assert.equal(cues[0],Math.round(.35*loop.fps)+(extra?40:0));
       assert.deepEqual(reactions,[[id,cues[0]]]);
@@ -801,8 +808,18 @@ test("小蓝运动与饮食按动作独立解码，运动后喝水，消耗累�
   }
 });
 
-test("仅小蓝有左右伸手动作，手掌落点在对应一侧", () => {
-  assert.ok(localPets.slice(1).every(p => !p.paw));
+test("小蓝与芽芽有左右伸手动作，手掌落点在对应一侧", () => {
+  assert.deepEqual(localPets.filter(p => p.paw).map(p => p.id), ["bolt","sprout"]);
+  const sprout = localPets.find(p=>p.id==="sprout");
+  assert.equal(sprout.roam.frames,192);
+  assert.ok(sprout.refs[sprout.roam.slot]);
+  assert.equal(sprout.dialogue.openings.explore.length,8);
+  assert.ok(catalog({localPets}).find(p=>p.id==="sprout").sproutLife);
+  assert.equal(sprout.paw.tips.length,80);
+  assert.ok(sprout.refs[sprout.paw.slot]);
+  assert.ok(sprout.paw.tips[16][0]<65 && sprout.paw.tips[56][0]>155);
+  assert.ok(sprout.paw.tips[39][0]>sprout.paw.tips[16][0]);
+  assert.ok(sprout.paw.tips[79][0]<sprout.paw.tips[56][0]);
   assert.equal(bolt.paw.tips.length, 160);
   assert.ok(bolt.refs[bolt.paw.slot]);
   for (const start of [0,80]) {

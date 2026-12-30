@@ -103,6 +103,19 @@ test("自动探索默认开启，空闲后才尝试，免打扰和换宠取消�
   listeners.keydown();
   assert.equal(e.available(),false);
   e.configure(null);
+  const sprout = {...cmd, pet:{id:"sprout",sproutLife:true}, responsive:true, managed:true};
+  e.configure(sprout);
+  now += 6000;
+  assert.ok(e.available());
+  listeners.wheel({type:"wheel"});
+  assert.equal(e.available(),false);
+  now += 6000;
+  assert.ok(e.available());
+  e.configure({...sprout,quiet:true});
+  assert.equal(e.available(),false);
+  e.configure({...sprout,pet:{id:"sprout"}});
+  assert.equal(e.available(),false);
+  e.configure(null);
 });
 
 test("低处抓取和放回的手部坐标贴近脚侧，衔接共用动作", () => {

@@ -63,7 +63,7 @@ const smooth = x => {
 };
 const mix = (a, b, t) => a + (b - a) * t;
 
-function pose(id, frame, count) {
+function pose(id, frame, count, direction = 1) {
   const time = frame / 24;
   const cycle = frame / (count - 1);
   const wave = tau * cycle;
@@ -77,7 +77,7 @@ function pose(id, frame, count) {
   const launch = visit ? beat(4.72, 5.07, 5.13, 5.65) : 0;
   const gaze = visit ? beat(.46, 1.32, 1.48, 2.57) + beat(5.01, 5.98, 6.37, 7.33) : 0;
   const walk = id === "walk";
-  const gait = walkPose(walk ? frame : 0);
+  const gait = walkPose(walk ? frame : 0, direction);
   const step = gait.weight;
   const lift = .055 * Math.abs(step) - .029 * gait.moving;
   const look = id === "idle" ? beat(.54, 1.32, 2, 3.4) : 0;

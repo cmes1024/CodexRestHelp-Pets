@@ -24,7 +24,7 @@ function save(path, data) {
 }
 function pack(kind, key, name, group, build) {
   const version = key === "codexrest/bolt" ? "2.24.2" :
-    key === "codexrest/sprout" ? "2.2.1" :
+    key === "codexrest/sprout" ? "2.3.0" :
     key === "codexrest/orbit" ? "2.4.1" :
     Object.hasOwn(portraits,key.split("/")[1]) ? "2.0.1" : "2.0.0";
   const root =
@@ -131,7 +131,7 @@ for (const { id, name, group } of companions) {
       asset(
         key,
         "motion/" + slot + ".webp",
-        read(id === "sprout" ? "carved/" + slot + ".webp" : id==="bolt" && ["sleep","wake","seated"].includes(slot) ? "bolt-parts/joint-"+slot+".webp" : "pet-motion-" + id + "-" + suffix + ".webp"),
+        read(id === "sprout" ? (slot === "greet" ? "hd/" : "carved/") + slot + ".webp" : id==="bolt" && ["sleep","wake","seated"].includes(slot) ? "bolt-parts/joint-"+slot+".webp" : "pet-motion-" + id + "-" + suffix + ".webp"),
       );
       const clip = (p.clips[slot] = { asset: key });
       if (i >= 0) clip.layout = "base:" + slot;

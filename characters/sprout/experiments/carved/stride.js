@@ -1,6 +1,7 @@
 // 96 帧内先分两次换脚转向，再走六个步距，最后一步并脚。
-function walkPose(frame) {
-  const yaw = .87;
+// 左右行走需扣除相机的偏航角，两次转身都从同一正面姿态出发。
+function walkPose(frame, direction = 1) {
+  const yaw = direction * 1.14 - .27;
   const length = .56;
   const clock = Math.max(0, Math.min(7, (frame - 16) / 9));
   const turn = smooth((frame - 1) / 14) - smooth((frame - 80) / 14);
