@@ -15,22 +15,22 @@
     {
       "id": "codexrest/orbit",
       "name": "星环",
-      "version": "2.4.1",
-      "minPluginVersion": "1.45.27",
-      "url": "releases/08cef98046c8356dc709e7cffb9e67ef15996f7e56e0cd73f91332f44a0026e6.json",
-      "sha256": "08cef98046c8356dc709e7cffb9e67ef15996f7e56e0cd73f91332f44a0026e6",
-      "size": 33175,
-      "assetBytes": 31076347
+      "version": "2.5.0",
+      "minPluginVersion": "1.45.34",
+      "url": "releases/d5283fd8b96f87ded519a66b7e6715f01793f068ea6a8cdb2e5eb19f9747bc8b.json",
+      "sha256": "d5283fd8b96f87ded519a66b7e6715f01793f068ea6a8cdb2e5eb19f9747bc8b",
+      "size": 53604,
+      "assetBytes": 52876356
     },
     {
       "id": "codexrest/sprout",
       "name": "芽芽",
-      "version": "2.3.0",
-      "minPluginVersion": "1.45.33",
-      "url": "releases/dda8404266218946a62c3788a1692fb436646f13599d5d3681c166578a509e91.json",
-      "sha256": "dda8404266218946a62c3788a1692fb436646f13599d5d3681c166578a509e91",
-      "size": 93543,
-      "assetBytes": 61844202
+      "version": "2.3.1",
+      "minPluginVersion": "1.45.34",
+      "url": "releases/3e689bdd0724cdc329c7c5b6fed6ee01b7b67eae671344fde7643fd954bd836d.json",
+      "sha256": "3e689bdd0724cdc329c7c5b6fed6ee01b7b67eae671344fde7643fd954bd836d",
+      "size": 93545,
+      "assetBytes": 63575870
     },
     {
       "id": "codexrest/owl",
