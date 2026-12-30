@@ -1,15 +1,27 @@
 import score from "./score.cjs";
+import clips from "../carved/repertoire.cjs";
 
-export function addSprout(p,asset,read) {
-  p.engineMin="2.1.0";
-  p.dialogue=score.dialogue;
-  p.activities=score.scenes.map(({id,groups})=>{
-    const fps=["jam","siesta","turnip"].includes(id)?24:16;
-    const frames=fps*16;
-    asset(id,"motion/"+id+".webp",read("pet-motion-sprout-life-"+id+".webp"));
-    const part=(start,end)=>({asset:id,cell:[112,112],columns:16,frames,start:start*fps,end:end*fps,fps});
-    const cues=groups.map(({time})=>Math.round(time*fps));
-    return {id,weight:id==="siesta"?3:6,seconds:[16,16],enter:[part(0,5)],
-      loop:part(5,11),exit:part(11,16),gestures:[],cues};
+export function addSprout(p, asset, read) {
+  p.engineMin = "2.1.0";
+  p.dialogue = score.dialogue;
+  function sheet(id) {
+    const {count, columns, fps, cell} = clips[id];
+    asset(id, "motion/" + id + ".webp", read("carved/" + id + ".webp"));
+    return {asset:id, cell:[cell,cell], columns, frames:count, fps};
+  }
+  // 两段无道具调度的短片使用待机播放器，不占用 18 项分时台词。
+  p.standing = ["visit","rest"].map(id => ({...sheet(id), start:0, end:clips[id].count}));
+  p.activities = score.scenes.map(({id}) => {
+    const clip = sheet(id);
+    const pad = clips[id].close ? 40 : 0;
+    const seconds = Math.ceil(clip.frames / clip.fps);
+    const part = (start,end) => ({...clip,start,end});
+    const first = pad + 5 * clip.fps;
+    const last = pad + 11 * clip.fps;
+    return {
+      id, weight:id === "siesta" ? 3 : 6, seconds:[seconds,seconds],
+      enter:[part(0,first)], loop:part(first,last), exit:part(last,clip.frames),
+      gestures:[], cues:clips[id].cues.map(cue => cue.index)
+    };
   });
 }

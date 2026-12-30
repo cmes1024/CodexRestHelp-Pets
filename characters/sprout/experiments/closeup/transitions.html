@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>芽芽 · 动作衔接检查</title>
+<style>
+body{background:#f7f4e9;color:#274233;font:16px system-ui;margin:4vw auto;max-width:960px;padding:0 14px}h1{font-size:25px}
+main{display:grid;grid-template-columns:175px 1fr;gap:22px}nav{display:grid;gap:3px}button{font:inherit;color:inherit;padding:6px 10px;border:0;border-radius:9px;background:#eae7d8;cursor:pointer}
+button:hover{background:#dcdcc8}button.active{background:#375d45;color:white}figure{margin:0;display:grid;place-items:center;background:#233a30;border-radius:18px;height:min(51vh,420px)}
+canvas{width:235px;max-width:95%}input{width:100%;accent-color:#385b3d}section{position:sticky;top:12px;align-self:start}footer{display:flex;gap:5px;flex-wrap:wrap}p{margin:10px 0}small{color:#59725d}
+@media(max-width:700px){main{display:block}nav{display:flex;overflow:auto}nav button{white-space:nowrap}section{margin-top:12px}}
+</style>
+<h1>芽芽 · 从待机到活动，再回到待机</h1>
+<main><nav></nav><section><figure><canvas width=240 height=240></canvas></figure>
+<p id="label">准备画面</p><input aria-label="进度" type=range min=0 step=1 value=0>
+<footer><button id="play">暂停</button><button id="restart">从头看</button><button id="end">看收尾</button><button id="speed">半速</button><button id="mini">64 像素</button></footer>
+<p><small>拖动进度可暂停检查。日常休眠使用原来的 42 帧起身动作。叶床午睡、尝果酱和拔萝卜使用新进出片段，其余 15 项读取原版活动。</small></p>
+</section></main>
+<script>
+const $=q=>document.querySelector(q),c=$('canvas'),ctx=c.getContext('2d'),bar=$('input'),scenes=/* scenes */;
+const choices=[['rest','日常休眠'],...['siesta','jam','turnip'].map(id=>scenes.find(a=>a[0]===id)),...scenes.filter(a=>!['siesta','jam','turnip'].includes(a[0]))];
+let running=false,elapsed=0,last=0,duration=0,sequence=[],ticket=0,rate=1,out=0;
+function play(on){running=on;last=0;$('#play').textContent=on?'暂停':'继续'}
+function seek(t){
+ elapsed=t;bar.value=t;const f=sequence.find(f=>t<f.end)||sequence.at(-1);if(!f)return;
+ ctx.clearRect(0,0,240,240);
+ ctx.drawImage(f.img,f.frame%f.cols*f.size,Math.floor(f.frame/f.cols)*f.size,f.size,f.size,0,0,240,240);
+ $('#label').textContent=f.label+'　'+(t/1000).toFixed(2)+' / '+(duration/1000).toFixed(2)+' 秒';
+}
+async function openScene(j){
+ play(false);const token=++ticket,[id,title]=choices[j];tabs.forEach((b,i)=>b.classList.toggle('active',i===j));
+ const hd=['siesta','jam','turnip'].includes(id);
+ const load=async name=>{let img=new Image();img.src=name;await img.decode();return img};
+ const base='../../pet-assets/pet-motion-sprout-';
+ const [idle,sleep,wake,story]=await Promise.all([load(base+'0.webp'),load(base+'4.webp'),load(base+'8.webp'),id==='rest'?null:load(hd?id+'.webp':base+'life-'+id+'.webp')]);
+ if(token!==ticket)return;
+ duration=0;sequence=[];
+ function part(img,from,count,fps,label,inc=1){
+   for(let i=0;i<count;i++)sequence.push({img,frame:from+i*inc,cols:img===story?16:8,size:img===story?112:240,label,end:duration+=1000/fps});
+ }
+ part(idle,78,18,24,'待机');
+ if(!story){part(wake,41,42,19,'慢慢入睡',-1);part(sleep,0,72,24,'熟睡');out=duration-300;part(wake,0,42,19,'醒来')}
+ else if(hd){part(story,0,40,24,'进入活动');part(story,40,384,24,title);out=duration-350;part(story,424,72,24,'收尾起身')}
+ else{part(story,0,256,16,title);out=duration-2500}
+ part(idle,0,26,24,'回到待机');bar.max=duration;seek(0);play(true);
+}
+const tabs=choices.map(([,title],j)=>{const b=document.createElement('button');b.textContent=title;b.onclick=()=>openScene(j);$('nav').append(b);return b});
+bar.oninput=()=>{play(false);seek(+bar.value)};
+$('#play').onclick=()=>play(!running);$('#end').onclick=()=>{seek(out);play(true)};$('#restart').onclick=()=>{seek(0);play(true)};
+$('#mini').onclick=e=>{const small=c.style.width!=='64px';c.style.width=small?'64px':'235px';e.target.textContent=small?'放大':'64 像素'};
+$('#speed').onclick=e=>{rate=rate===1?.5:1;e.target.textContent=rate===1?'半速':'原速'};
+function tick(now){if(running){if(last)seek((elapsed+Math.min(now-last,100)*rate)%duration);last=now}requestAnimationFrame(tick)}
+openScene(0);requestAnimationFrame(tick);
+</script></html>

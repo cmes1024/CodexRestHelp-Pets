@@ -56,7 +56,7 @@ test("小蓝正式图集全部匹配，云朵独立提供低帧率待机", async
   const blobs = new Map();
   for(const batch of [plans.slice(0,2),plans.slice(2)])
     for(const [hash,blob] of await prepare(source,batch,decode)) blobs.set(hash,blob);
-  assert.equal(blobs.size, 138);
+  assert.equal(blobs.size, 140);
   for (const [slot, hash] of Object.entries(bolt.refs)) {
     if (
       slot.startsWith("activity:") ||
@@ -197,11 +197,11 @@ test("全部外置伙伴保留 ID、动作顺序、原图字节及固定与每�
     assert.equal(base.group, p.group);
     assert.equal(
       p.refs.icon,
-      await digest(new Blob([readFileSync("characters/" + p.id + "/pet-assets/" + base.icon)])),
+      await digest(new Blob([readFileSync("characters/" + p.id + "/pet-assets/" + (p.id === "sprout" ? "carved/icon.webp" : base.icon))])),
     );
     assert.equal(
       p.refs[p.id + ".png"],
-      await digest(new Blob([readFileSync("characters/" + p.id + "/pet-assets/" + p.id + ".png")])),
+      await digest(new Blob([readFileSync("characters/" + p.id + "/pet-assets/" + (p.id === "sprout" ? "carved/poses.png" : p.id + ".png"))])),
     );
     for (const action of classicSlots(p.id)) {
       const n = actions.indexOf(action);
@@ -209,7 +209,7 @@ test("全部外置伙伴保留 ID、动作顺序、原图字节及固定与每�
         "pet-motion-" + p.id + "-" + (n === -1 ? action : n) + ".webp";
       assert.equal(
         p.refs[slot],
-        await digest(new Blob([motionSource(p.id,slot)])),
+        await digest(new Blob([p.id === "sprout" ? readFileSync("characters/sprout/pet-assets/carved/" + action + ".webp") : motionSource(p.id,slot)])),
       );
       if (n >= 0) assert.equal(p.clips[n].slot, slot);
       sheets++;
@@ -354,6 +354,10 @@ test("小蓝、星环和芽芽的活动按素材定义持续，逆向起身，�
   assert.equal(orbit.version,"2.4.1");
   const sprout = localPets.find(p => p.id === "sprout");
   assert.equal(sprout.activities.length,18);
+  assert.equal(sprout.version,"2.2.0");
+  assert.deepEqual(sprout.standing.map(c=>[c.slot,c.frames,c.fps]), [
+    ["activity:visit",192,24], ["activity:rest",144,24]
+  ]);
   for (const companion of [bolt, orbit, sprout]) for (const activity of companion.activities) {
     const initialDelay = companion === bolt ? 8000 : 15000;
     let time = 0,
@@ -404,7 +408,12 @@ test("小蓝、星环和芽芽的活动按素材定义持续，逆向起身，�
     }
     if (companion === sprout) {
       const {id,cues,loop}=activity;
-      assert.deepEqual(frames.map(([,i])=>i),Array.from({length:16*loop.fps},(_,i)=>i));
+      assert.deepEqual(frames.map(([,i])=>i),Array.from({length:loop.frames},(_,i)=>i));
+      const extra=["siesta","turnip","jam"].includes(id);
+      assert.equal(loop.frames,extra ? 496 : 256);
+      assert.equal(loop.w,extra ? 168 : 192);
+      assert.equal(loop.h,loop.w);
+      assert.equal(cues[0],Math.round(.35*loop.fps)+(extra?40:0));
       assert.deepEqual(reactions,[[id,cues[0]]]);
       assert.equal(sprout.dialogue.openings[id].length,8);
       const state={};
@@ -422,7 +431,10 @@ test("小蓝、星环和芽芽的活动按素材定义持续，逆向起身，�
     }
     assert.equal(starts, 1);
     assert.ok(done);
-    assert.ok(time >= initialDelay + (activity.sequence && activity.id==="nap" ? 18500 : activity.seconds[0]*1000));
+    const durationMs = companion === sprout
+      ? Math.floor(activity.loop.frames * 1000 / activity.loop.fps)
+      : activity.sequence && activity.id === "nap" ? 18500 : activity.seconds[0] * 1000;
+    assert.ok(time >= initialDelay + durationMs);
     assert.ok(time < initialDelay + activity.seconds[0] * 1000 + 15000);
     if (companion === bolt) assert.deepEqual(frames[0], frames.at(-1));
     assert.equal(
@@ -624,7 +636,7 @@ test("小蓝四个原站姿和两个微动作按图集连续分段，沿用站�
   assert.deepEqual(bolt.standing.slice(4).map(c => [c.slot,c.start,c.end,c.fps]),
     [["activity:micro",0,64,24],["activity:micro",64,128,24]]);
   assert.ok(bolt.refs["activity:stand"]);
-  assert.ok(localPets.slice(1).every((p) => p.standing.length === 0));
+  assert.ok(localPets.slice(1).every((p) => p.standing.length === (p.id === "sprout" ? 2 : 0)));
 });
 
 test("小蓝站姿独立轮换，读书前后可分别停坐观察", async () => {

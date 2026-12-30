@@ -177,13 +177,14 @@ studies.siesta=set=>{
     place(flower,point(10,12).add(V(0,0,.092)),.56,.22);
   }
   const twigs=[-1,1].map(s=>place(daisy(bed),V(2.26*s,.49,.69),.67,s*.45));
-  return ({i:frame,t,p,r,arc,key,body,hand,foot})=>{
+  return ({i:frame,t,p,r,arc,key,body,hand,foot,bridge})=>{
     // Replay only missing physics steps on seek. Rendered frames are immutable.
     if(cache.length<frame){
       for(let index=cache.length;index<frame;index++)drawStudy('siesta',index,null,null,true);
     }
-    const yawn=p(.61,1.66,2.31,2.94),hug=r(1.81,3.53),lie=r(3.42,6.09),
-      sink=p(5.63,6.11,6.23,6.94),blanket=r(6.53,7.72),
+    const wake=bridge?.wake??0;
+    const yawn=p(.61,1.66,2.31,2.94),hug=r(1.81,3.53),lie=r(3.42,6.09)*(1-wake),
+      sink=p(5.63,6.11,6.23,6.94),blanket=bridge?.blanket??r(6.53,7.72),
       doze=r(7.43,7.97),peek=p(8.01,8.46,8.91,9.41),turn=p(9.26,10.26,10.55,11.84),
       tuck=r(10.37,11.26),kick=arc(9.66,10.68),pulse=sin(2.13*t-.49);
     const x=.51+.13*lie-.112*turn;
@@ -238,11 +239,11 @@ studies.siesta=set=>{
     place(toy,bunny,.839,-.17+.45*lie-.18*tuck);
     toy.rotation.y=-.2+.26*lie;
     const approach=r(5.54,6.29),lift=arc(6.48,7.82);
-    const cover=approach-r(7.97,8.83);
-    const grip=r(6.28,6.48)-r(7.78,7.98);
+    const cover=bridge?.pull??(approach-r(7.97,8.83));
+    const grip=bridge?.grasp??(r(6.28,6.48)-r(7.78,7.98));
     const left=at(torso,-.94,-.16,.48);
     left.lerp(at(mask,-.43,-.44,.91),r(.25,1.86)).lerp(at(toy,-.39,-.38,.264),hug);
-    const edge=V(1.12-.557*blanket,1.36+.355*lift+.35*blanket,.94+.19*blanket);
+    const edge=V(1.12-.557*blanket,1.36+.355*(bridge?.lift??lift)+.35*blanket,.94+.19*blanket);
     const right=at(toy,.32,-.277,.269);
     const offset=V(-.068,.098,.063);
     right.lerp(edge.clone().add(offset),cover);
@@ -261,6 +262,11 @@ studies.siesta=set=>{
       const data=new Float32Array(nodes.length*3);
       nodes.forEach((n,i)=>n.v.toArray(data,3*i));cache.push(data);
     }
-    display(cache[frame],t);
+    const fabric=bridge?.fabric??frame;
+    let sheetFrame=cache[fabric];
+    if(bridge?.catchHem<1){
+      sheetFrame=sheetFrame.map((v,k)=>mix(cache[frame][k],v,bridge.catchHem));
+    }
+    display(sheetFrame,fabric*16/(frames-1));
   };
 };

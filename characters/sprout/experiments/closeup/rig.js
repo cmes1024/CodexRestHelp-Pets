@@ -164,7 +164,7 @@ const panels=tails.map(({tail,s})=>{
   });
   return {s,geo,tassels};
 });
-function drapeScarf(id,i,wind,force,physicsOnly){
+function drapeScarf(id,i,wind,force,physicsOnly,bridge){
   const history=scarfFrames[id];
   for(const [index,{s,geo,tassels}] of panels.entries()){
     const scale=root.scale.x,step=scale*(1.47+s*.128)/scarfSteps;
@@ -209,7 +209,18 @@ function drapeScarf(id,i,wind,force,physicsOnly){
       history[i][index]=chain;
     }
     if(physicsOnly)continue;
-    const chain=history[i][index],pos=geo.attributes.position;
+    let chain=history[i][index];
+    const pos=geo.attributes.position;
+    if(bridge){
+      const origin=chain[0];
+      chain=chain.map((p,j)=>{
+        const u=j/scarfSteps;
+        const hanging=anchor.clone().add(V(-1.17*u,-(.49+.18*s)*u-.18*sin(pi*u),-.66*u));
+        const follow=p.clone().sub(origin);
+        if(bridge.wake)follow.lerp(scarfFrames[id][82][index][j].clone().sub(scarfFrames[id][82][index][0]),bridge.wake);
+        return hanging.lerp(follow.add(anchor),bridge.pose);
+      });
+    }
     const d=V(),across=V(),normal=V(),v=V();
     for(let j=0;j<=scarfSteps;j++){
       const q=j/scarfSteps;
@@ -253,7 +264,7 @@ function startStudy(id){
   for(const [key,stage] of Object.entries(stages))stage.visible=key===id;
   scene.traverse(o=>{if(o.isMesh&&!o.material.transparent){o.castShadow=true;o.receiveShadow=true}});
 }
-function drawStudy(id,i,c,beforeRender,physicsOnly=false){
+function drawStudy(id,i,c,beforeRender,physicsOnly=false,bridge=null){
   const history=scarfFrames[id]??=[];
   for(let index=history.length;index<i;index++)drawStudy(id,index,null,null,true);
   let scarfWind=0,scarfPull=0;
@@ -267,6 +278,13 @@ function drawStudy(id,i,c,beforeRender,physicsOnly=false){
   let scale,roll,reach=0;
   function body({x=0,y=1.18,z=0,k=.92,yaw=0,pitch=0,lean=0,turn=0,nod=0,tilt=0,
     gaze=0,down=0,blink=0,smile=0,oh=0,shy=0,leaf=0,air=0,tail=0,sleep=0}){
+    if(bridge){
+      const {pose:q,settle,look}=bridge;
+      x*=q;y=mix(1.198,y,q)-settle;z*=q;k=mix(1,k,q);
+      yaw=mix(.32,yaw,q);pitch*=q;lean*=q;turn*=q;tilt*=q;
+      nod=mix(.022,nod,q)+look;down*=q;gaze*=q;oh*=q;
+      smile*=q;shy*=q;sleep*=bridge.sleep;blink*=q;leaf*=q;
+    }
     scale=k;roll=lean;
     root.position.set(x,y,z);root.scale.setScalar(k);root.rotation.set(0,0,0);
     torso.position.set(0,0,0);torso.rotation.set(pitch,yaw,lean,'ZXY');
@@ -291,6 +309,11 @@ function drawStudy(id,i,c,beforeRender,physicsOnly=false){
   }
   function foot(j,pos,angle=0,yaw=0,tilt=0){
     const {boot,bootRing,lower,s}=hands[j];
+    if(bridge){
+      const q=bridge.step[j];
+      pos=V(s*.417,.356,-s*.138).lerp(pos,q);
+      pos.y+=.104*sin(pi*q);angle*=q;yaw=mix(.32,yaw,q);tilt*=q;
+    }
     const hip=at(torso,s*.41,-.23,0);
     boot.position.copy(pos);boot.rotation.set(angle,yaw,tilt,'YXZ');boot.scale.setScalar(scale);
     connect(lower,hip,pos,.25*scale);
@@ -299,6 +322,11 @@ function drawStudy(id,i,c,beforeRender,physicsOnly=false){
   // Solve the elbow in the shoulder–palm plane, with an outward bend pole.
   function hand(j,target,angle=0,out=.54,grip=.18){
     const {s,socket,upper,elbow,fore,palm,curl}=hands[j];
+    if(bridge){
+      const q=bridge.reach;
+      target=at(torso,1.14*s,-.204,.166).lerp(target,q);
+      angle=mix(s*.45,angle,q);grip=mix(.15,grip,q);
+    }
     const start=at(socket,0,.137,0);
     if(id==='siesta'){
       const reachVector=target.clone().sub(start);
@@ -317,8 +345,14 @@ function drawStudy(id,i,c,beforeRender,physicsOnly=false){
     place(palm,target,scale,angle);
     curl(clamp(grip));
   }
-  parts[id]({i,t,u,r,p,key,arc,body,hand,foot});
-  drapeScarf(id,i,scarfWind,scarfPull,physicsOnly);
+  parts[id]({i,t,u,r,p,key,arc,body,hand,foot,bridge});
+  if(bridge){
+    for(const h of hands){
+      h.palm.rotation.y*=bridge.reach;
+      h.palm.scale.lerp(V(scale,scale,scale),1-bridge.reach);
+    }
+  }
+  drapeScarf(id,i,scarfWind,scarfPull,physicsOnly,bridge);
   if(physicsOnly)return;
   if(beforeRender)beforeRender();
   if(c)finishFrame(c,0,0,0,0,0,0,0);

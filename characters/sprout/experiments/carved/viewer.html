@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><title>芽芽 · 橡果林</title>
+<style>*{box-sizing:border-box}body{margin:0;color:#eedcb3;background:radial-gradient(ellipse at 50% 42%,#51675a,#203730 55%,#101e1e);font:14px system-ui;height:100dvh;overflow:hidden}canvas{display:block;touch-action:none;cursor:grab}header,footer{position:fixed;left:4%;right:4%;display:flex;justify-content:space-between;align-items:center}header{top:4%;pointer-events:none}footer{bottom:3%;justify-content:center;gap:6px;flex-wrap:wrap}b{font:24px serif;letter-spacing:.16em}small{font:11px monospace;letter-spacing:.18em}button{border:1px solid #e8d6a944;background:#112a25bb;color:inherit;border-radius:24px;padding:8px 15px;cursor:pointer}button:hover{background:#e6dbbc;color:#143229}</style>
+<header><b>芽芽　<small>SPROUT</small></b><small>01　/　橡果林</small></header>
+<footer></footer>
+<script>/*lib*/</script><script>
+/*model*/
+const renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(2,devicePixelRatio));const canvas=renderer.domElement;document.body.append(canvas);
+const scene=new T.Scene(),cam=new T.OrthographicCamera(-3,3,3,-3,.01,60);
+scene.add(root);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+function light(x,y,z,color,k,shadow){
+ const l=new T.DirectionalLight(color,k);l.position.set(x,y,z);scene.add(l);l.castShadow=!!shadow;
+ if(shadow){Object.assign(l.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:.1,far:28});l.shadow.mapSize.set(2048,2048);l.shadow.normalBias=.008;l.shadow.bias=-.00018}
+}
+light(-5,8,5,0xffe4c0,3.03,true);light(4,4,-4,0xffedba,4.25,true);light(5,3,5,0xc6e6ff,1.02);
+scene.add(new T.HemisphereLight(0xfff6eb,0xd59b86,1.38));
+const sky=document.createElement("canvas");sky.width=512;sky.height=256;const env=sky.getContext("2d");env.fillStyle="#1c211d";env.fillRect(0,0,512,256);env.fillStyle="#ffecd8";env.fillRect(38,54,96,49);env.fillStyle="#9fbcda";env.fillRect(215,54,19,68);env.fillRect(365,72,37,37);scene.environment=new T.CanvasTexture(sky);scene.environment.mapping=T.EquirectangularReflectionMapping;scene.environment.colorSpace=T.SRGBColorSpace;scene.environmentIntensity=.62;
+const shade=document.createElement("canvas");shade.width=shade.height=256;const g=shade.getContext("2d"),grad=g.createRadialGradient(128,128,0,128,128,128);grad.addColorStop(0,'#081610ee');grad.addColorStop(1,'#08161100');g.fillStyle=grad;g.fillRect(0,0,256,256);
+for(const x of [0,-.4,.4]){
+const o=new T.Mesh(new T.PlaneGeometry(x?1.36:3.85,x?1.74:2.72),new T.MeshBasicMaterial({transparent:true,map:new T.CanvasTexture(shade),depthWrite:false}));o.rotation.x=-PI/2;o.position.set(x,-.003,.12);scene.add(o)}
+let yaw=.32,tilt=.085,zoom=1,center=2.48,spin=false,small=0;
+function paint(){
+ const a=innerWidth/innerHeight,h=small?2.48*innerHeight/small:Math.max(3.07,2.36/a)/zoom;
+ Object.assign(cam,{left:-h*a,right:h*a,top:h,bottom:-h});cam.position.set(12*sin(yaw)*cos(tilt),center+12*sin(tilt),12*cos(yaw)*cos(tilt));cam.lookAt(0,center,0);cam.updateProjectionMatrix();renderer.render(scene,cam)
+}
+function view(y=.32,t=.085,z=1,c=2.48,s=0){spin=false;yaw=y;tilt=t;zoom=z;center=c;small=s;paint()}
+let last;canvas.onpointerdown=e=>{last=e;spin=false;canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{if(last){yaw-=(e.clientX-last.clientX)/150;tilt=T.MathUtils.clamp(tilt+(e.clientY-last.clientY)/170,-1.35,1.35);last=e;paint()}};
+canvas.onlostpointercapture=()=>last=null;
+canvas.onwheel=e=>{small=0;zoom=T.MathUtils.clamp(zoom*exp(-e.deltaY*.001),.7,3.4);paint()};
+function loop(){if(spin){yaw+=.014;paint();requestAnimationFrame(loop)}}
+for(const [label,fn] of Object.entries({'全貌':()=>view(),'正面':()=>view(0),'背面':()=>view(PI),'帽与叶':()=>view(-.38,.36,1.61,3.37),'手与靴':()=>view(.55,.12,1.83,1.18),'64 px':()=>view(.32,.085,1,2.37,64),'旋转 / 停止':()=>{spin=!spin;if(spin)loop()}})){
+ const b=document.createElement('button');b.textContent=label;b.onclick=fn;document.querySelector('footer').append(b)
+}
+onresize=()=>{renderer.setSize(innerWidth,innerHeight);paint()};onresize();
+</script>

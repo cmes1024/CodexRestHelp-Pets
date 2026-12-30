@@ -14,3 +14,18 @@ node experiments/dialogue/encode.cjs
 ```
 
 lines.txt 每五行一个活动。首行是活动名，第二行是八句开场，后三行按秒标出动作节点，每组四句。score.cjs 从同一份台词生成预览与发行数据。打开 dist/dialogue/index.html 可逐句审阅。试片可同时预览开场和动作反应，正式调度在四组中只抽一个节点，遵守活泼模式和静默条件。动画首尾检查与气泡抽选测试不代替真实网页验收。
+
+## 芽芽 2.1.1
+
+完成上述编码后，在 characters/sprout 内运行以下步骤。拔萝卜、尝果酱和叶床午睡各增加 40 帧进场与 72 帧收尾，共 496 帧，动作台词随进场顺延。日常休眠的双向过渡需要插件 1.45.29。
+
+```sh
+node experiments/closeup/bookends.cjs
+node experiments/closeup/transitions.cjs
+node experiments/closeup/check-transitions.cjs
+for id in jam siesta turnip; do
+  cp "dist/transitions/$id.webp" "pet-assets/pet-motion-sprout-joined-$id.webp"
+done
+```
+
+打开 dist/transitions/index.html 可半速查看日常睡醒与 18 项活动的衔接。

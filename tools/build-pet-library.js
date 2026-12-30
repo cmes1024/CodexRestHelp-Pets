@@ -24,7 +24,7 @@ function save(path, data) {
 }
 function pack(kind, key, name, group, build) {
   const version = key === "codexrest/bolt" ? "2.24.2" :
-    key === "codexrest/sprout" ? "2.1.0" :
+    key === "codexrest/sprout" ? "2.2.0" :
     key === "codexrest/orbit" ? "2.4.1" :
     Object.hasOwn(portraits,key.split("/")[1]) ? "2.0.1" : "2.0.0";
   const root =
@@ -109,12 +109,12 @@ for (const { id, name, group } of companions) {
     asset(
       "icon",
       "images/icon.webp",
-      read("pet-" + id + "-icon.webp"),
+      read(id === "sprout" ? "carved/icon.webp" : "pet-" + id + "-icon.webp"),
     );
     asset(
       "poses",
       "images/poses.png",
-      read(id + ".png"),
+      read(id === "sprout" ? "carved/poses.png" : id + ".png"),
     );
     if (id === "sprout") addSprout(p,asset,read);
     if (id === "orbit") addOrbit(p,asset,read);
@@ -131,7 +131,7 @@ for (const { id, name, group } of companions) {
       asset(
         key,
         "motion/" + slot + ".webp",
-        read(id==="bolt" && ["sleep","wake","seated"].includes(slot) ? "bolt-parts/joint-"+slot+".webp" : "pet-motion-" + id + "-" + suffix + ".webp"),
+        read(id === "sprout" ? "carved/" + slot + ".webp" : id==="bolt" && ["sleep","wake","seated"].includes(slot) ? "bolt-parts/joint-"+slot+".webp" : "pet-motion-" + id + "-" + suffix + ".webp"),
       );
       const clip = (p.clips[slot] = { asset: key });
       if (i >= 0) clip.layout = "base:" + slot;
